@@ -1137,9 +1137,12 @@ async function loadProducts(){
     document.getElementById("productName").value=base;
     document.getElementById("productDisplayOrder").value=String(Math.min(...items.map(p=>Number(p.display_order)||100)));
     const savedDescription=items.find(p=>p.description)?.description||"";
-    const badgeMatch=savedDescription.match(/^\[\[JK_BADGE:([^\]]*)\]\]\s*/i);
-    document.getElementById("productBadge").value=badgeMatch?badgeMatch[1]:"NON ROOT";
-    document.getElementById("productDescription").value=savedDescription.replace(/^\[\[JK_BADGE:[^\]]*\]\]\s*/i,"");
+    const badgePrefix="[[JK_BADGE:";
+    const badgeStart=savedDescription.indexOf(badgePrefix);
+    const badgeEnd=badgeStart===0?savedDescription.indexOf("]]",badgePrefix.length):-1;
+    const badgeLabel=badgeEnd>=0?savedDescription.slice(badgePrefix.length,badgeEnd):"NON ROOT";
+    document.getElementById("productBadge").value=badgeLabel;
+    document.getElementById("productDescription").value=badgeEnd>=0?savedDescription.slice(badgeEnd+2).trimStart():savedDescription;
     document.getElementById("productImage").value=items.find(p=>p.image_url)?.image_url||"";
     document.getElementById("productVideoUrl").value=items.find(p=>p.video_url)?.video_url||"";
     document.getElementById("productVideoFile").value="";
