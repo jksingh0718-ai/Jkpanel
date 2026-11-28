@@ -424,6 +424,75 @@ header.jk-inline-header{display:grid!important;grid-template-columns:auto minmax
 .stats>.stat span{display:block!important;margin:0!important;font-size:clamp(14px,3.6vw,19px)!important;line-height:1.25!important;font-weight:650!important;color:#c4d1ed!important}
 .stats>#availableKeysCard span{color:#b6e7e7!important}
 @media(max-width:380px){.stats{gap:10px!important}.stats>.stat{height:124px!important;min-height:124px!important;max-height:124px!important;padding:14px!important;border-radius:18px!important}.stats>.stat b{font-size:28px!important}.stats>.stat span{font-size:13px!important}#dashboardAuthButton{height:auto!important;min-height:0!important;padding:13px!important;font-size:16px!important}}
+
+
+/* Compact colourful home dashboard controls and wallet/key cards */
+#dashboardAuthButton,
+.box > button.action,
+.box > a.action,
+#resellerPromo > button {
+  box-sizing:border-box!important;
+  min-height:44px!important;
+  padding:9px 12px!important;
+  margin-top:8px!important;
+  margin-bottom:8px!important;
+  border-radius:11px!important;
+  font-size:13px!important;
+  line-height:1.2!important;
+  font-weight:850!important;
+  box-shadow:0 4px 12px #02061755, inset 0 1px 0 #ffffff35!important;
+  transition:filter .18s ease, transform .18s ease!important;
+}
+#dashboardAuthButton {
+  background:linear-gradient(105deg,#0ea5e9 0%,#6366f1 52%,#a855f7 100%)!important;
+  border:1px solid #93c5fd!important;
+}
+.box > button.action {
+  background:linear-gradient(105deg,#059669 0%,#10b981 52%,#2dd4bf 100%)!important;
+  color:#042f2e!important;
+}
+.box > a.action {
+  background:linear-gradient(105deg,#4338ca 0%,#7c3aed 55%,#c026d3 100%)!important;
+  color:#fff!important;
+  border:1px solid #c4b5fd!important;
+}
+#resellerPromo > button {
+  background:linear-gradient(105deg,#f59e0b 0%,#f97316 52%,#ec4899 100%)!important;
+  color:#fff!important;
+  border:1px solid #fcd34d!important;
+}
+#dashboardAuthButton:active,
+.box > button.action:active,
+.box > a.action:active,
+#resellerPromo > button:active {transform:scale(.985)!important;filter:brightness(1.08)!important}
+.stats {gap:9px!important;margin-top:12px!important}
+.stats > .stat,
+.stats > #availableKeysCard {
+  height:94px!important;
+  min-height:94px!important;
+  max-height:94px!important;
+  padding:11px 12px!important;
+  border-radius:15px!important;
+  border-width:1px!important;
+  gap:5px!important;
+  box-shadow:0 5px 14px #02061766,inset 0 1px 0 #ffffff12!important;
+}
+.stats > .stat b,
+.stats > #availableKeysCard b {
+  font-size:clamp(23px,6vw,28px)!important;
+  line-height:1.08!important;
+  margin:0!important;
+}
+.stats > .stat span,
+.stats > #availableKeysCard span {
+  font-size:clamp(11px,3vw,13px)!important;
+  line-height:1.2!important;
+}
+@media(max-width:380px){
+  .stats > .stat,.stats > #availableKeysCard{height:88px!important;min-height:88px!important;max-height:88px!important;padding:9px!important}
+  .stats > .stat b,.stats > #availableKeysCard b{font-size:23px!important}
+  .stats > .stat span,.stats > #availableKeysCard span{font-size:11px!important}
+}
 </style>
 
 </head>
