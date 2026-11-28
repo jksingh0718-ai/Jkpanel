@@ -1966,7 +1966,7 @@ async function loadShopProducts(){
    });
    if(!dripProducts.length){plans.style.display='none';}
    card.append(title,createProductHelpButtons(dripProducts),desc,purchase,plans);
-   decorateShopProductCard(card,'DRIP Wire',dripProducts);decorateShopProductCard(card,'AIM HACK FF',aimProducts);decorateShopProductCard(card,'BALA MODS ~V6 FF NONROOT',balaProducts);decorateShopProductCard(card,'PRIME HOOK FF NONROOT ANDROID',primeHookProducts);decorateShopProductCard(card,group.name,group.plans.map(x=>x.product));root.appendChild(card);
+   decorateShopProductCard(card,'DRIP Wire',dripProducts);root.appendChild(card);
   }
 
   if(aimProducts.length){
@@ -2017,7 +2017,7 @@ async function loadShopProducts(){
      row.append(details,buy);plans.appendChild(row);
     });
     card.append(title,createProductHelpButtons(),purchase,plans);
-    root.appendChild(card);
+    decorateShopProductCard(card,'AIM HACK FF',aimProducts);root.appendChild(card);
    }
   // BALA MODS ~V6 FF NONROOT: one card, with duration/price options inside the purchase toggle.
   if(balaProducts.length){
@@ -2064,7 +2064,7 @@ async function loadShopProducts(){
     row.append(details,buy);plans.appendChild(row);
    });
    card.append(title,createProductHelpButtons(balaProducts),purchase,plans);
-   root.appendChild(card);
+   decorateShopProductCard(card,'BALA MODS ~V6 FF NONROOT',balaProducts);root.appendChild(card);
   }
 
   // Prime Hook: preserve the product name and show all admin-entered durations/prices in one card.
@@ -2111,7 +2111,7 @@ async function loadShopProducts(){
     row.append(details,buy);plans.appendChild(row);
    });
    card.append(title,createProductHelpButtons(primeHookProducts),purchase,plans);
-   root.appendChild(card);
+   decorateShopProductCard(card,'PRIME HOOK FF NONROOT ANDROID',primeHookProducts);root.appendChild(card);
   }
 
   // Group custom products by base name so each product has one card with all durations.
@@ -2193,7 +2193,7 @@ async function loadShopProducts(){
     row.append(details,buy);plans.appendChild(row);
    });
    card.append(title,setupActions,desc,purchase,plans);
-   root.appendChild(card);
+   decorateShopProductCard(card,group.name,group.plans.map(x=>x.product));root.appendChild(card);
   });
    Array.from(root.children).filter(card=>!card.hasAttribute('data-search-empty')).sort((a,b)=>Number(a.dataset.displayOrder||100)-Number(b.dataset.displayOrder||100)||Number(b.dataset.createdAt||0)-Number(a.dataset.createdAt||0)).forEach(card=>root.appendChild(card));
   if(document.getElementById('shopProductSearch')?.value.trim())document.getElementById('shopProductSearch').dispatchEvent(new Event('input'));
