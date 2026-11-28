@@ -1757,11 +1757,14 @@ function decorateShopProductCard(card,name,productList=[]){
   tag.style.cssText='display:inline-flex;align-items:center;padding:6px 10px;border-radius:8px;background:'+bg+';border:1px solid '+border+';color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px;box-shadow:0 3px 10px #0008';
   tags.appendChild(tag);
  };
- // Existing shop catalogue is the Free Fire catalogue; show its game label consistently.
+ // Every product gets a green NON ROOT badge by default; Admin Shop can rename or clear it.
+ const rawDescriptions=(Array.isArray(productList)?productList:[]).map(p=>String(p?.description||''));
+ const badgeMatch=rawDescriptions.map(v=>v.match(/^\\[\\[JK_BADGE:([^\\]]*)\\]\\]\\s*/i)).find(Boolean);
+ const badgeLabel=badgeMatch?badgeMatch[1].trim():'NON ROOT';
  addTag('FREE FIRE','linear-gradient(135deg,#075985,#1d4ed8)','#38bdf8');
- if(/\bnon[\s-]?root\b/i.test(title))addTag('NON ROOT','linear-gradient(135deg,#047857,#16a34a)','#86efac');
+ if(badgeLabel)addTag(badgeLabel,'linear-gradient(135deg,#047857,#16a34a)','#86efac');
  card.appendChild(tags);
- const descriptions=[...new Set((Array.isArray(productList)?productList:[]).map(p=>String(p?.description||'').trim()).filter(Boolean))];
+ const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\\[\\[JK_BADGE:[^\\]]*\\]\\]\\s*/i,'').trim()).filter(Boolean))];
  const description=descriptions[0]||'';
  if(description){
   const features=document.createElement('div');features.className='jk-product-features';
