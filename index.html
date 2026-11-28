@@ -1741,6 +1741,41 @@ function closeReferralPage(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+function decorateShopProductCard(card,name,productList=[]){
+ const title=String(name||'');
+ card.style.position='relative';
+ const media=card.querySelector('img,video,.product-video-thumb');
+ if(media){
+  let mediaWrap=media.closest('.product-video-thumb')||media.parentElement;
+  if(mediaWrap)mediaWrap.style.position='relative';
+ }
+ const tags=document.createElement('div');
+ tags.className='jk-product-tags';
+ tags.style.cssText='position:absolute;top:24px;left:22px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none';
+ const addTag=(label,bg,border)=>{
+  const tag=document.createElement('span');tag.textContent=label;
+  tag.style.cssText='display:inline-flex;align-items:center;padding:6px 10px;border-radius:8px;background:'+bg+';border:1px solid '+border+';color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px;box-shadow:0 3px 10px #0008';
+  tags.appendChild(tag);
+ };
+ // Existing shop catalogue is the Free Fire catalogue; show its game label consistently.
+ addTag('FREE FIRE','linear-gradient(135deg,#075985,#1d4ed8)','#38bdf8');
+ if(/\bnon[\s-]?root\b/i.test(title))addTag('NON ROOT','linear-gradient(135deg,#047857,#16a34a)','#86efac');
+ card.appendChild(tags);
+ const descriptions=[...new Set((Array.isArray(productList)?productList:[]).map(p=>String(p?.description||'').trim()).filter(Boolean))];
+ const description=descriptions[0]||'';
+ if(description){
+  const features=document.createElement('div');features.className='jk-product-features';
+  features.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:10px 0 13px';
+  description.split(/\r?\n|[•;]+/).map(x=>x.trim()).filter(Boolean).slice(0,12).forEach(line=>{
+   const item=document.createElement('div');item.style.cssText='display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #202b3c;border-left:4px solid #22d3ee;border-radius:12px;background:linear-gradient(100deg,#0b1422,#10131f);color:#e2e8f0;font-size:13px;font-weight:750;line-height:1.4';
+   const tick=document.createElement('span');tick.textContent='✓';tick.style.cssText='flex:0 0 auto;color:#22d3ee;font-size:17px;font-weight:900;line-height:1';
+   const text=document.createElement('span');text.textContent=line;item.append(tick,text);features.appendChild(item);
+  });
+  const titleNode=card.querySelector('h4');
+  if(features.childElementCount)card.insertBefore(features,titleNode?titleNode.nextSibling:null);
+ }
+}
+
 function aimHackLabel(name){
  const value=String(name||'').replace(/^AIM HACK FF\s*-\s*/i,'').trim();
  if(!value)return '1 Hour';
@@ -1931,7 +1966,7 @@ async function loadShopProducts(){
    });
    if(!dripProducts.length){plans.style.display='none';}
    card.append(title,createProductHelpButtons(dripProducts),desc,purchase,plans);
-   root.appendChild(card);
+   decorateShopProductCard(card,'DRIP Wire',dripProducts);decorateShopProductCard(card,'AIM HACK FF',aimProducts);decorateShopProductCard(card,'BALA MODS ~V6 FF NONROOT',balaProducts);decorateShopProductCard(card,'PRIME HOOK FF NONROOT ANDROID',primeHookProducts);decorateShopProductCard(card,group.name,group.plans.map(x=>x.product));root.appendChild(card);
   }
 
   if(aimProducts.length){
