@@ -2199,8 +2199,16 @@ async function loadShopProducts(){
   const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
   if(saved&&Array.isArray(saved.data?.products)&&Date.now()-Number(saved.savedAt||0)<300000)cached=saved.data;
  }catch(_){}
- if(cached)renderShopProductsData(cached,root,loadVersion);
- else{
+ let cachedRendered=false;
+ if(cached){
+  try{renderShopProductsData(cached,root,loadVersion);cachedRendered=true;}
+  catch(cacheRenderError){
+   console.warn('Cached products could not be rendered; fetching fresh data.',cacheRenderError);
+   cached=null;
+   try{localStorage.removeItem(cacheKey);}catch(_){}
+  }
+ }
+ if(!cachedRendered){
   root.replaceChildren();
   const loading=document.createElement('p');loading.textContent='Product loading';loading.style.cssText='color:#94a3b8;text-align:center;padding:18px';root.appendChild(loading);
  }
@@ -2219,8 +2227,8 @@ async function loadShopProducts(){
   renderShopProductsData(data,root,loadVersion);
  }catch(e){
   if(loadVersion!==shopProductsLoadVersion)return;
-  if(cached){
-   // Keep cached products visible if the backend is waking up or temporarily unavailable.
+  if(cachedRendered){
+   // Keep the last successfully rendered product list visible if refresh fails.
    return;
   }
   root.replaceChildren();
