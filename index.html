@@ -1881,24 +1881,8 @@ function isPatchedProduct(product){
  return false;
 }
 
-async function loadShopProducts(){
- const root=document.getElementById('shopProducts');
- if(!root)return;
- const loadVersion=++shopProductsLoadVersion;
- // Never display cached product markup: it can contain another account's reseller prices.
- try{localStorage.removeItem('jk_shop_products_html_v1');}catch(_){}
- root.replaceChildren();
- const loading=document.createElement('p');loading.textContent='Product loading';loading.style.cssText='color:#94a3b8;text-align:center;padding:18px';root.appendChild(loading);
- try{
-  const token=localStorage.getItem('jk_customer_access_token');
-  const controller=new AbortController();
-  const requestTimeout=setTimeout(()=>controller.abort(),18000);
-  let response;
-  try{
-   response=await fetch('https://jkpanel-backend.onrender.com/api/products',{cache:'no-store',signal:controller.signal,headers:token?{Authorization:'Bearer '+token}:{}});
-  }finally{clearTimeout(requestTimeout);}
-  const data=await response.json();
-  if(loadVersion!==shopProductsLoadVersion)return;
+function renderShopProductsData(data,root,loadVersion){
+ if(loadVersion!==shopProductsLoadVersion)return;
   if(!response.ok)throw new Error(data.error||'Products load nahi ho sake.');
   root.replaceChildren();
    setupShopProductSearch();
@@ -1927,12 +1911,12 @@ async function loadShopProducts(){
    if(imageProduct.image_url){
     if(videoProduct?.video_url){
      const thumb=document.createElement('button');thumb.type='button';thumb.className='product-video-thumb';thumb.setAttribute('aria-label','Play DRIP Wire video');thumb.dataset.videoUrl=videoProduct.video_url;thumb.dataset.productTitle='DRIP Wire';thumb.onclick=()=>openProductVideo(videoProduct.video_url,'DRIP Wire',thumb);
-     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='DRIP Wire video preview';img.loading='eager';img.onerror=()=>{img.style.display='none';};
+     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='DRIP Wire video preview';img.loading='lazy';img.decoding='async';img.onerror=()=>{img.style.display='none';};
      const play=document.createElement('span');play.className='product-video-play';play.textContent='▶';
      const hint=document.createElement('span');hint.className='product-video-hint';hint.textContent='TAP TO PLAY VIDEO';
      thumb.append(img,play,hint);card.appendChild(thumb);
     }else{
-     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='DRIP Wire';img.loading='eager';
+     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='DRIP Wire';img.loading='lazy';img.decoding='async';
      img.style.cssText='display:block;width:100%;height:clamp(240px,70vw,390px);object-fit:contain;background:#030712;border-radius:12px;margin-bottom:14px';
      img.onerror=()=>{img.style.display='none';};card.appendChild(img);
     }
@@ -1983,12 +1967,12 @@ async function loadShopProducts(){
    if(imageProduct.image_url){
     if(videoProduct?.video_url){
      const thumb=document.createElement('button');thumb.type='button';thumb.className='product-video-thumb';thumb.setAttribute('aria-label','Play AIM HACK FF video');thumb.dataset.videoUrl=videoProduct.video_url;thumb.dataset.productTitle='AIM HACK FF';thumb.onclick=()=>openProductVideo(videoProduct.video_url,'AIM HACK FF',thumb);
-     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='AIM HACK FF video preview';img.loading='eager';img.onerror=()=>{img.style.display='none';};
+     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='AIM HACK FF video preview';img.loading='lazy';img.decoding='async';img.onerror=()=>{img.style.display='none';};
      const play=document.createElement('span');play.className='product-video-play';play.textContent='▶';
      const hint=document.createElement('span');hint.className='product-video-hint';hint.textContent='TAP TO PLAY VIDEO';
      thumb.append(img,play,hint);card.appendChild(thumb);
     }else{
-     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='AIM HACK FF';img.loading='eager';
+     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='AIM HACK FF';img.loading='lazy';img.decoding='async';
      img.style.cssText='display:block;width:100%;height:clamp(240px,70vw,390px);object-fit:contain;background:#030712;border-radius:12px;margin-bottom:14px';
      img.onerror=()=>{img.style.display='none';};card.appendChild(img);
     }
@@ -2034,12 +2018,12 @@ async function loadShopProducts(){
    if(imageProduct?.image_url){
     if(videoProduct?.video_url){
      const thumb=document.createElement('button');thumb.type='button';thumb.className='product-video-thumb';thumb.setAttribute('aria-label','Play BALA MODS FF NONROOT video');thumb.dataset.videoUrl=videoProduct.video_url;thumb.dataset.productTitle='BALA MODS ~V6 FF NONROOT';thumb.onclick=()=>openProductVideo(videoProduct.video_url,'BALA MODS ~V6 FF NONROOT',thumb);
-     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='BALA MODS ~V6 FF NONROOT video preview';img.loading='eager';img.onerror=()=>{img.style.display='none';};
+     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='BALA MODS ~V6 FF NONROOT video preview';img.loading='lazy';img.decoding='async';img.onerror=()=>{img.style.display='none';};
      const play=document.createElement('span');play.className='product-video-play';play.textContent='▶';
      const hint=document.createElement('span');hint.className='product-video-hint';hint.textContent='TAP TO PLAY VIDEO';
      thumb.append(img,play,hint);card.appendChild(thumb);
     }else{
-     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='BALA MODS ~FF NONROOT';img.loading='eager';
+     const img=document.createElement('img');img.src=imageProduct.image_url;img.alt='BALA MODS ~FF NONROOT';img.loading='lazy';img.decoding='async';
      img.style.cssText='display:block;width:100%;height:clamp(200px,58vw,340px);object-fit:contain;background:#030712;border-radius:12px;margin-bottom:14px';
      img.onerror=()=>{img.style.display='none';};card.appendChild(img);
     }
@@ -2200,12 +2184,49 @@ async function loadShopProducts(){
   });
    Array.from(root.children).filter(card=>!card.hasAttribute('data-search-empty')).sort((a,b)=>Number(a.dataset.displayOrder||100)-Number(b.dataset.displayOrder||100)||Number(b.dataset.createdAt||0)-Number(a.dataset.createdAt||0)).forEach(card=>root.appendChild(card));
   if(document.getElementById('shopProductSearch')?.value.trim())document.getElementById('shopProductSearch').dispatchEvent(new Event('input'));
-  // Do not cache rendered product cards; prices are account-specific.
+
+}
+
+async function loadShopProducts(){
+ const root=document.getElementById('shopProducts');
+ if(!root)return;
+ const loadVersion=++shopProductsLoadVersion;
+ const token=localStorage.getItem('jk_customer_access_token')||'guest';
+ let hash=2166136261;
+ for(let i=0;i<token.length;i++){hash^=token.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ const cacheKey='jk_shop_products_data_v2_'+(hash>>>0).toString(36);
+ let cached=null;
+ try{
+  const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
+  if(saved&&Array.isArray(saved.data?.products)&&Date.now()-Number(saved.savedAt||0)<300000)cached=saved.data;
+ }catch(_){}
+ if(cached)renderShopProductsData(cached,root,loadVersion);
+ else{
+  root.replaceChildren();
+  const loading=document.createElement('p');loading.textContent='Product loading';loading.style.cssText='color:#94a3b8;text-align:center;padding:18px';root.appendChild(loading);
+ }
+ try{
+  const controller=new AbortController();
+  const requestTimeout=setTimeout(()=>controller.abort(),25000);
+  let response;
+  try{
+   response=await fetch('https://jkpanel-backend.onrender.com/api/products',{cache:'no-store',signal:controller.signal,headers:token!=='guest'?{Authorization:'Bearer '+token}:{}});
+  }finally{clearTimeout(requestTimeout);}
+  const data=await response.json();
+  if(loadVersion!==shopProductsLoadVersion)return;
+  if(!response.ok)throw new Error(data.error||'Products load nahi ho sake.');
+  if(!Array.isArray(data.products))throw new Error('Product data format sahi nahi hai.');
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),data}));}catch(_){}
+  renderShopProductsData(data,root,loadVersion);
  }catch(e){
   if(loadVersion!==shopProductsLoadVersion)return;
+  if(cached){
+   // Keep cached products visible if the backend is waking up or temporarily unavailable.
+   return;
+  }
   root.replaceChildren();
   const p=document.createElement('p');
-  p.textContent=e.name==='AbortError'?'Products load hone mein der ho rahi hai. Dobara try karein.':(e.message||'Products load nahi ho sake. Dobara refresh karein.');
+  p.textContent=e.name==='AbortError'?'Products server ko start hone mein der lag rahi hai. Dobara try karein.':(e.message||'Products load nahi ho sake. Dobara refresh karein.');
   p.style.cssText='color:#fca5a5;font-size:12px;margin-top:10px;text-align:center;padding:14px';
   root.appendChild(p);
   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry products';retry.style.cssText='display:block;margin:10px auto;padding:10px 16px;background:#0891b2;color:#fff;border-radius:8px';
