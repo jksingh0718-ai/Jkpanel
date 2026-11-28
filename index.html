@@ -1883,7 +1883,6 @@ function isPatchedProduct(product){
 
 function renderShopProductsData(data,root,loadVersion){
  if(loadVersion!==shopProductsLoadVersion)return;
-  if(!response.ok)throw new Error(data.error||'Products load nahi ho sake.');
   root.replaceChildren();
    setupShopProductSearch();
   if(!Array.isArray(data.products)||!data.products.length){
