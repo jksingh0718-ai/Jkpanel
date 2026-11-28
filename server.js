@@ -1300,7 +1300,7 @@ document.getElementById("productForm").onsubmit=async e=>{
    const old=existing.find(p=>!matchedIds.has(p.id)&&durationKey(adminProductNameInfo(p.name).duration)===planKey);
    const badgeLabel=document.getElementById("productBadge").value.trim().slice(0,24);
    const plainDescription=document.getElementById("productDescription").value.trim();
-   const storedDescription=(badgeLabel?"[[JK_BADGE:"+badgeLabel.split("]").join("").replace(/[\\r\\n]/g," ") + "]]\\n":"")+plainDescription;
+   const storedDescription="[[JK_BADGE:"+badgeLabel.split("]").join("").replace(/[\\r\\n]/g," ") + "]]\\n"+plainDescription;
    const payload={name,price:plan.price,image_url:imageUrl||null,video_url:videoUrl||null,published:document.getElementById("productPublished").checked,description:storedDescription,display_order:displayOrder,supplier_product_id:plan.supplier_product_id||null,supplier_duration:plan.supplier_duration||null};
    if(old){matchedIds.add(old.id);await api("/api/admin/products/"+encodeURIComponent(old.id),{method:"PATCH",body:JSON.stringify(payload)});}else{await api("/api/admin/products",{method:"POST",body:JSON.stringify(payload)});}
   }
