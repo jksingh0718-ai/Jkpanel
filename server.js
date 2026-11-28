@@ -730,8 +730,11 @@ small{color:#a6b2c0}
   </div>
   <div id="productPlanRows"></div>
   <small>Generate karne ke baad duration aur price preview mein check/edit kar sakte hain. PID sabhi plans par automatically lagega.</small><br>
+  <label for="productBadge">Shop badge label (default: NON ROOT)</label><br>
+  <input id="productBadge" maxlength="24" value="NON ROOT" placeholder="NON ROOT / ROOT / PC" style="width:100%;box-sizing:border-box"><br>
+  <small>Shop par product photo ke upar green badge dikhega. Khali chhodne par badge hide hoga.</small><br>
   <label for="productDescription">Product description</label><br>
-  <textarea id="productDescription" maxlength="2000" placeholder="Product ke baare mein likhein" style="width:100%;min-height:80px"></textarea><br>
+  <textarea id="productDescription" maxlength="1900" placeholder="Har feature alag line mein likhein" style="width:100%;min-height:80px"></textarea><br>
   <label for="productImageFile">Product photo (phone Gallery se)</label><br>
   <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%"><br>
   <input id="productImage" type="hidden">
@@ -1133,7 +1136,10 @@ async function loadProducts(){
     document.getElementById("productId").value=items[0].id;
     document.getElementById("productName").value=base;
     document.getElementById("productDisplayOrder").value=String(Math.min(...items.map(p=>Number(p.display_order)||100)));
-    document.getElementById("productDescription").value=items.find(p=>p.description)?.description||"";
+    const savedDescription=items.find(p=>p.description)?.description||"";
+    const badgeMatch=savedDescription.match(/^\\[\\[JK_BADGE:([^\\]]*)\\]\\]\\s*/i);
+    document.getElementById("productBadge").value=badgeMatch?badgeMatch[1]:"NON ROOT";
+    document.getElementById("productDescription").value=savedDescription.replace(/^\\[\\[JK_BADGE:[^\\]]*\\]\\]\\s*/i,"");
     document.getElementById("productImage").value=items.find(p=>p.image_url)?.image_url||"";
     document.getElementById("productVideoUrl").value=items.find(p=>p.video_url)?.video_url||"";
     document.getElementById("productVideoFile").value="";
@@ -1228,6 +1234,7 @@ function clearProductForm(){
  document.getElementById("productForm").reset();
  document.getElementById("productId").value="";
  document.getElementById("productPublished").checked=true;
+ document.getElementById("productBadge").value="NON ROOT";
  document.getElementById("productDisplayOrder").value="100";
  document.getElementById("productImage").value="";
  document.getElementById("productImageFile").value="";
@@ -1291,7 +1298,10 @@ document.getElementById("productForm").onsubmit=async e=>{
    const name=base+" - "+plan.duration;
    const planKey=durationKey(plan.duration);
    const old=existing.find(p=>!matchedIds.has(p.id)&&durationKey(adminProductNameInfo(p.name).duration)===planKey);
-   const payload={name,price:plan.price,image_url:imageUrl||null,video_url:videoUrl||null,published:document.getElementById("productPublished").checked,description:document.getElementById("productDescription").value.trim(),display_order:displayOrder,supplier_product_id:plan.supplier_product_id||null,supplier_duration:plan.supplier_duration||null};
+   const badgeLabel=document.getElementById("productBadge").value.trim().slice(0,24);
+   const plainDescription=document.getElementById("productDescription").value.trim();
+   const storedDescription=(badgeLabel?"[[JK_BADGE:"+badgeLabel.replace(/[\\]\\]/g,"").replace(/[\\r\\n]/g," ") + "]]\\n":"")+plainDescription;
+   const payload={name,price:plan.price,image_url:imageUrl||null,video_url:videoUrl||null,published:document.getElementById("productPublished").checked,description:storedDescription,display_order:displayOrder,supplier_product_id:plan.supplier_product_id||null,supplier_duration:plan.supplier_duration||null};
    if(old){matchedIds.add(old.id);await api("/api/admin/products/"+encodeURIComponent(old.id),{method:"PATCH",body:JSON.stringify(payload)});}else{await api("/api/admin/products",{method:"POST",body:JSON.stringify(payload)});}
   }
   for(const old of existing){if(!matchedIds.has(old.id)&&old.published)await api("/api/admin/products/"+encodeURIComponent(old.id),{method:"PATCH",body:JSON.stringify({published:false})});}
