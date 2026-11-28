@@ -1759,7 +1759,7 @@ function decorateShopProductCard(card,name,productList=[]){
  };
  // Every product gets a green NON ROOT badge by default; Admin Shop can rename or clear it.
  const rawDescriptions=(Array.isArray(productList)?productList:[]).map(p=>String(p?.description||''));
- const badgeMatch=rawDescriptions.map(v=>v.match(/^\\[\\[JK_BADGE:([^\\]]*)\\]\\]\\s*/i)).find(Boolean);
+ const badgeMatch=rawDescriptions.map(v=>v.match(/^\[\[JK_BADGE:([^\]]*)\]\]\s*/i)).find(Boolean);
  const badgeLabel=badgeMatch?badgeMatch[1].trim():'NON ROOT';
  addTag('FREE FIRE','linear-gradient(135deg,#075985,#1d4ed8)','#38bdf8');
  if(badgeLabel)addTag(badgeLabel,'linear-gradient(135deg,#047857,#16a34a)','#86efac');
