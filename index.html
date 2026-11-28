@@ -1764,7 +1764,7 @@ function decorateShopProductCard(card,name,productList=[]){
  addTag('FREE FIRE','linear-gradient(135deg,#075985,#1d4ed8)','#38bdf8');
  if(badgeLabel)addTag(badgeLabel,'linear-gradient(135deg,#047857,#16a34a)','#86efac');
  card.appendChild(tags);
- const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\\[\\[JK_BADGE:[^\\]]*\\]\\]\\s*/i,'').trim()).filter(Boolean))];
+ const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\[\[JK_BADGE:[^\]]*\]\]\s*/i,'').trim()).filter(Boolean))];
  const description=descriptions[0]||'';
  if(description){
   const features=document.createElement('div');features.className='jk-product-features';
