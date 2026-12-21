@@ -2867,7 +2867,13 @@ app.post("/api/admin/reseller-prices", isAdmin, async (req,res) => {
   if(error){console.error("Reseller price save failed:",error.message);return res.status(500).json({error:"Reseller key price save nahi hua."});}
   res.json({success:true,reseller_price:saved});
 });
-
+// Health check for Render and UptimeRobot
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "jkpanel-backend"
+  });
+});
 app.listen(PORT, "0.0.0.0", () => {
   console.log("JKPanel server running on port " + PORT);
 });
