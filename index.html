@@ -1777,19 +1777,23 @@ function decorateShopProductCard(card,name,productList=[]){
   const titleNode=card.querySelector('h4');
   if(features.childElementCount>3){
    const more=document.createElement('button');more.type='button';more.className='jk-description-toggle';
-   more.textContent='Show more details  ⌄';
+   more.innerHTML='<span aria-hidden="true">⌄</span>';
+   more.setAttribute('aria-label','Show full description');
    more.setAttribute('aria-expanded','false');
-   more.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:7px 0 12px;padding:6px 12px;border:1px solid #22d3ee;border-radius:999px;background:linear-gradient(110deg,#0b2633,#14243a);color:#67e8f9;font-size:11px;font-weight:850;letter-spacing:.2px;box-shadow:0 3px 12px #06b6d433;cursor:pointer';
+   more.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;height:42px;margin:3px 0 10px;padding:0;border:0;border-radius:0;background:transparent;color:#f1f5f9;font-size:42px;font-weight:400;line-height:1;cursor:pointer;text-shadow:0 2px 12px #22d3ee55;transition:transform .25s ease,color .25s ease';
+   const arrow=more.firstElementChild;
    const collapsedHeight=()=>Array.from(features.children).slice(0,3).reduce((sum,item)=>sum+item.getBoundingClientRect().height,0)+14;
    requestAnimationFrame(()=>{features.style.maxHeight=collapsedHeight()+'px';});
    more.addEventListener('click',()=>{
     const expanded=more.getAttribute('aria-expanded')==='true';
     if(expanded){
      features.style.maxHeight=collapsedHeight()+'px';
-     more.textContent='Show more details  ⌄';more.setAttribute('aria-expanded','false');
+     arrow.textContent='⌄';more.style.transform='rotate(0deg)';
+     more.setAttribute('aria-label','Show full description');more.setAttribute('aria-expanded','false');
     }else{
      features.style.maxHeight=features.scrollHeight+'px';
-     more.textContent='Show less  ⌃';more.setAttribute('aria-expanded','true');
+     arrow.textContent='⌃';more.style.transform='rotate(0deg)';
+     more.setAttribute('aria-label','Collapse description');more.setAttribute('aria-expanded','true');
     }
    });
    if(features.childElementCount)card.insertBefore(features,titleNode?titleNode.nextSibling:null);
