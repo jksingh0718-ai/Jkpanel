@@ -1063,7 +1063,7 @@ async function loadProducts(){
     document.getElementById("productPublished").checked=items.some(p=>p.published);
     const rows=document.getElementById("productPlanRows");rows.replaceChildren();
     const supplierPids=[...new Set(items.map(p=>String(p.supplier_product_id||"").trim()).filter(Boolean))];
-    const hasReja=items.some(p=>/^PS:\\d{1,20}$/i.test(String(p.supplier_product_id||"").trim()));
+    const hasReja=items.some(p=>/^PS:[0-9]{1,20}$/i.test(String(p.supplier_product_id||"").trim()));
     document.getElementById("productSupplier").value=hasReja?"reja":"banti";
     document.getElementById("sharedSupplierPid").value=hasReja?"":(supplierPids[0]||"");
     document.getElementById("bulkProductPlans").value=items.map(p=>productNameInfo(p.name).duration+" | "+String(p.price)+" | "+String(p.supplier_duration||"")).join("\\\\n");
@@ -1214,11 +1214,11 @@ document.getElementById("productForm").onsubmit=async e=>{
   const planElements=[...document.querySelectorAll("#productPlanRows .product-plan-row")];
   const supplierMode=document.getElementById("productSupplier").value;
   const sharedPid=document.getElementById("sharedSupplierPid").value.trim();
-  if(supplierMode==="banti"&&sharedPid&&!/^\\d{1,20}$/.test(sharedPid))throw new Error("Banti Supplier PID sirf number mein enter karein.");
+  if(supplierMode==="banti"&&sharedPid&&!/^[0-9]{1,20}$/.test(sharedPid))throw new Error("Banti Supplier PID sirf number mein enter karein.");
   const rows=planElements.map(row=>({duration:row.querySelector(".product-plan-duration").value.trim(),price:Number(row.querySelector(".product-plan-price").value),supplier_product_id:supplierMode==="reja"?(row.dataset.supplierPid?"PS:"+row.dataset.supplierPid:""):sharedPid,supplier_duration:supplierMode==="reja"?"":String(row.dataset.supplierDuration||"").trim()}));
   if(!base||base.length>100)throw new Error("Valid product name enter karein.");
   if(!rows.length)throw new Error("Kam se kam ek duration-price option add karein.");
-  const seen=new Set();for(const row of rows){const key=row.duration.toLowerCase();if(!row.duration||row.duration.length>80||seen.has(key))throw new Error("Har duration bharein aur duplicate duration na rakhein.");if(!Number.isFinite(row.price)||row.price<0||row.price>1000000)throw new Error("Har duration ki valid price enter karein.");if(supplierMode==="reja"&&!/^PS:\\d{1,20}$/i.test(row.supplier_product_id||""))throw new Error("Har duration ke liye Reja ka service/PID select karein.");if(supplierMode==="banti"&&((row.supplier_product_id&&!/^\\d{1,20}$/.test(row.supplier_product_id))||Boolean(row.supplier_product_id)!==Boolean(row.supplier_duration)))throw new Error("Banti ke liye Supplier PID aur exact API duration dono bharein.");if(row.supplier_duration.length>80)throw new Error("Supplier duration 80 characters se kam rakhein.");seen.add(key);}
+  const seen=new Set();for(const row of rows){const key=row.duration.toLowerCase();if(!row.duration||row.duration.length>80||seen.has(key))throw new Error("Har duration bharein aur duplicate duration na rakhein.");if(!Number.isFinite(row.price)||row.price<0||row.price>1000000)throw new Error("Har duration ki valid price enter karein.");if(supplierMode==="reja"&&!/^PS:[0-9]{1,20}$/i.test(row.supplier_product_id||""))throw new Error("Har duration ke liye Reja ka service/PID select karein.");if(supplierMode==="banti"&&((row.supplier_product_id&&!/^[0-9]{1,20}$/.test(row.supplier_product_id))||Boolean(row.supplier_product_id)!==Boolean(row.supplier_duration)))throw new Error("Banti ke liye Supplier PID aur exact API duration dono bharein.");if(row.supplier_duration.length>80)throw new Error("Supplier duration 80 characters se kam rakhein.");seen.add(key);}
   status.textContent=id?"Product aur durations update ho rahe hain...":"Product aur durations add ho rahe hain...";
   let imageUrl=document.getElementById("productImage").value.trim();
   const imageStatus=document.getElementById("imageUploadStatus"),imageFile=document.getElementById("productImageFile").files[0];
