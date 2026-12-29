@@ -627,9 +627,13 @@ small{color:#a6b2c0}
   <div style="padding:10px 12px;margin:8px 0 10px;background:#172554;border:1px solid #3b82f6;border-radius:10px;color:#dbeafe;font-size:13px;line-height:1.6">Product ka naam sirf ek baar likhein. Neeche <b>+ Add duration</b> se 6 Hours, 12 Hours, 1 Day, 7 Days jaise sabhi plans aur unki prices add karein. Shop mein ye sab ek hi product card ke andar dikhenge. Alag-alag product banane ki zarurat nahi.</div>
   <div style="padding:12px;margin:10px 0;background:linear-gradient(145deg,#082f49,#172554);border:1px solid #0891b2;border-radius:12px">
    <b style="color:#67e8f9;font-size:15px">⚡ Quick Supplier Setup</b>
-   <label for="sharedSupplierPid" style="display:block;margin-top:10px">Supplier PID (sirf ek baar)</label>
-   <input id="sharedSupplierPid" maxlength="24" placeholder="Banti: 174 | PanelStore: PS:107" style="width:100%">
-   <small style="display:block;color:#cbd5e1;margin-top:5px">Banti ke liye sirf number. PanelStore ke liye PS: ke saath PID, jaise PS:107.</small>
+   <label for="productSupplier" style="display:block;margin-top:10px">Supplier</label>
+   <select id="productSupplier" style="width:100%"><option value="banti">Banti (existing setup)</option><option value="reja">Reja / PanelStore (duration-wise PID)</option></select>
+   <small id="supplierHelp" style="display:block;color:#cbd5e1;margin-top:5px">Banti ka purana shared PID setup unchanged rahega.</small>
+   <div id="bantiPidWrap"><label for="sharedSupplierPid" style="display:block;margin-top:10px">Banti Supplier PID (sirf ek baar)</label>
+   <input id="sharedSupplierPid" maxlength="24" placeholder="Banti PID, jaise 174" style="width:100%">
+   <small style="display:block;color:#cbd5e1;margin-top:5px">Banti ke liye purana shared PID aur exact API duration setup use hoga.</small></div>
+   <div id="rejaCatalogWrap" hidden style="margin-top:10px"><button type="button" id="loadRejaServices" style="width:100%;background:#0e7490;color:white">Load Reja Durations &amp; PIDs</button><small id="rejaCatalogStatus" style="display:block;color:#cbd5e1;margin-top:5px">Reja catalog backend se load hoga. Har duration row mein alag service/PID select karein.</small></div>
    <label for="bulkProductPlans" style="display:block;margin-top:10px">Saare plans ek saath paste karein</label>
    <textarea id="bulkProductPlans" placeholder="1 Day | 20 | 1 Hours&#10;3 Days | 40 | 3 Hours&#10;7 Days | 70 | 7 Days&#10;30 Days | 150 | 30 Days" style="width:100%;min-height:125px;box-sizing:border-box"></textarea>
    <small style="display:block;line-height:1.5;color:#cbd5e1;margin:6px 0 10px">Har line ka format: <b>Shop Duration | Price | Exact API Duration</b>. Example: 1 Day | 20 | 1 Hours. API duration supplier ke format mein hi likhein.</small>
@@ -2575,6 +2579,20 @@ app.post("/api/orders", async (req, res) => {
       created_at: order.created_at
     }
   });
+});
+
+app.get("/api/admin/reja-services", isAdmin, async (req, res) => {
+  const apiKey = String(process.env.REJA_STORE_API_KEY || "").trim();
+  if (!apiKey) return res.status(503).json({ error: "Reja API key backend environment mein set nahi hai." });
+  try {
+    const body = new URLSearchParams({ key: apiKey, action: "services" });
+    const response = await fetch("https://panelstore.shop/api/v1/index.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body, signal: AbortSignal.timeout(20000) });
+    const raw = await response.text(); let result;
+    try { result = raw ? JSON.parse(raw) : {}; } catch { throw new Error("Reja ne invalid response diya."); }
+    if (!response.ok || result.status !== "success" || !Array.isArray(result.services)) throw new Error(String(result.error || result.message || "Reja services load nahi hui.").slice(0, 200));
+    const services = result.services.filter(s => s && /^\\d{1,20}$/.test(String(s.pid || s.service_id || ""))).map(s => ({ pid: String(s.pid || s.service_id), name: String(s.name || s.service_name || "Service").slice(0, 120), duration: String(s.duration || "").slice(0, 80), device_type: String(s.device_type || "").slice(0, 40), price: s.price == null ? null : String(s.price), status: String(s.status || "") }));
+    return res.json({ services });
+  } catch (e) { console.error("Reja services lookup failed:", e.message); return res.status(502).json({ error: e.message || "Reja catalog load nahi hua." }); }
 });
 
 app.get("/api/admin/products", isAdmin, async (req, res) => {
