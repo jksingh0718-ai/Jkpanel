@@ -607,11 +607,17 @@ small{font-size:11px;line-height:1.35}
 #productForm #supplierHelp,#productForm #bantiPidWrap small,#productForm #rejaCatalogStatus{font-size:10px!important}
 #productForm #productSupplier{font-size:12px}
 #productForm #productPlanRows{display:grid;grid-template-columns:1fr;gap:5px}
-#productForm .product-plan-row{padding:11px!important;margin:9px 0!important;border-radius:10px!important;position:relative}
-#productForm .product-plan-row>div{gap:7px!important}
-#productForm .product-plan-row input{font-size:16px!important;min-height:48px!important;height:48px!important;padding:9px 10px!important;line-height:1.25;box-sizing:border-box}
-#productForm .product-plan-row button{font-size:17px!important;min-height:44px!important;height:44px!important;padding:6px 10px!important}
-#productForm .product-plan-api-duration{font-size:13px!important;line-height:1.4;min-height:17px}
+#productForm .product-plan-row{padding:12px!important;margin:9px 0!important;border-radius:11px!important;position:relative}
+#productForm .product-plan-row>div{gap:8px!important}
+#productForm .product-plan-row input{width:100%;min-width:0;font-size:16px!important;min-height:50px!important;height:50px!important;padding:10px 11px!important;line-height:1.3;box-sizing:border-box}
+#productForm .product-plan-row button{font-size:17px!important;min-height:44px!important;height:44px!important;padding:7px 14px!important}
+#productForm .product-plan-api-duration{font-size:13px!important;line-height:1.5;min-height:18px;white-space:normal!important;overflow-wrap:anywhere}
+#productForm .product-plan-reja-picker{grid-column:1/-1;width:100%;min-width:0}
+#productForm .product-plan-reja-search{font-size:15px!important;min-height:46px!important;height:46px!important}
+#productForm .product-plan-reja-results{position:absolute;z-index:9999;left:0;right:0;top:calc(100% + 3px);max-height:260px;overflow:auto;background:#fff;color:#111827;border:1px solid #94a3b8;border-radius:9px;box-shadow:0 8px 24px #0005}
+#productForm .reja-result-option{display:block;width:100%;min-height:38px!important;height:auto!important;padding:8px 10px!important;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;background:#fff;color:#111827;text-align:left;font-size:13px!important;line-height:1.35;white-space:normal!important;overflow-wrap:anywhere}
+#productForm .reja-result-empty{padding:10px;font-size:12px;color:#475569}
+#productForm .product-plan-reja-picker{min-width:0}
 #productForm .product-plan-reja-results{position:absolute;z-index:9999;left:0;right:0;top:calc(100% + 3px);max-height:210px;overflow:auto;background:#fff;color:#111827;border:1px solid #94a3b8;border-radius:7px;box-shadow:0 8px 24px #0005}
 #productForm .reja-result-option{display:block;width:100%;min-height:27px!important;height:27px!important;padding:4px 7px!important;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;background:#fff;color:#111827;text-align:left;font-size:10px!important;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #productForm .reja-result-empty{padding:7px;font-size:10px;color:#475569}
@@ -1227,7 +1233,7 @@ function refreshRejaServiceSelect(row){
  if(!search)return;
  const selected=String(row.dataset.supplierPid||"");
  const chosen=rejaServiceCatalog.find(service=>String(service.pid)===selected);
- if(chosen&&!search.matches(":focus"))search.value="PID "+chosen.pid+" · "+String(chosen.name||"Service");
+ if(chosen&&!search.matches(":focus"))search.value="PID "+chosen.pid;
  const info=row.querySelector(".product-plan-api-duration");
  if(info)info.textContent=chosen?"Selected: "+String(chosen.duration||"N/A")+" · PID "+chosen.pid:"Reja PID not selected";
  if(list)list.hidden=true;
@@ -1235,19 +1241,19 @@ function refreshRejaServiceSelect(row){
 function addProductPlanRow(duration="",price="",supplierDuration="",supplierPid=""){
  const root=document.getElementById("productPlanRows"),row=document.createElement("div");row.className="card product-plan-row";row.style.cssText="padding:5px;margin:3px 0;border:1px solid #334155;position:relative";
  row.dataset.supplierDuration=String(supplierDuration||"");row.dataset.supplierPid=String(supplierPid||"");
- const fields=document.createElement("div");fields.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1.35fr) 40px;gap:4px;align-items:center";
+ const fields=document.createElement("div");fields.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center";
  const time=document.createElement("input");time.className="product-plan-duration";time.required=true;time.maxLength=80;time.placeholder="Duration";time.value=duration;time.style.cssText="width:100%;min-width:0";
  const cost=document.createElement("input");cost.className="product-plan-price";cost.required=true;cost.type="number";cost.min="0";cost.max="1000000";cost.step="0.01";cost.placeholder="₹";cost.value=price;cost.style.cssText="width:100%;min-width:0";
  const picker=document.createElement("div");picker.className="product-plan-reja-picker";picker.style.cssText="position:relative;min-width:0;display:"+(document.getElementById("productSupplier")?.value==="reja"?"block":"none");
- const search=document.createElement("input");search.className="product-plan-reja-search";search.type="search";search.placeholder="Search PID / service";search.setAttribute("aria-label","Search Reja PID, service name or duration");search.autocomplete="off";search.style.cssText="width:100%;min-width:0;box-sizing:border-box";
+ const search=document.createElement("input");search.className="product-plan-reja-search";search.type="search";search.placeholder="Search PID / service";search.setAttribute("aria-label","Search Reja PID, service name or duration");search.autocomplete="off";search.style.cssText="width:100%;min-width:0;box-sizing:border-box;font-size:15px;min-height:46px;padding:9px 11px";
  const results=document.createElement("div");results.className="product-plan-reja-results";results.hidden=true;
  search.oninput=()=>{row.dataset.supplierPid="";renderRejaSearchResults(row,search.value);};
  search.onfocus=()=>{if(search.value.startsWith("PID ")&&row.dataset.supplierPid)return;renderRejaSearchResults(row,search.value);};
  search.onkeydown=event=>{if(event.key==="Escape")results.hidden=true;};
  picker.append(search,results);
- const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove duration";remove.setAttribute("aria-label","Remove duration");remove.style.cssText="background:#7f1d1d;color:white;min-width:26px;padding:3px;line-height:1";
+ const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove duration";remove.setAttribute("aria-label","Remove duration");remove.style.cssText="background:#7f1d1d;color:white;min-width:48px;min-height:40px;padding:6px 14px;line-height:1;justify-self:end;grid-column:1/-1";
  remove.onclick=()=>row.remove();
- const apiInfo=document.createElement("small");apiInfo.className="product-plan-api-duration";apiInfo.textContent=supplierDuration?"API: "+supplierDuration:"Reja PID not selected";apiInfo.style.cssText="display:block;grid-column:1/-1;color:#94a3b8;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+ const apiInfo=document.createElement("small");apiInfo.className="product-plan-api-duration";apiInfo.textContent=supplierDuration?"API: "+supplierDuration:"Reja PID not selected";apiInfo.style.cssText="display:block;grid-column:1/-1;color:#cbd5e1;font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere";
  fields.append(time,cost,picker,remove,apiInfo);row.append(fields);root.appendChild(row);refreshRejaServiceSelect(row);
 }
 function setProductSupplierMode(){
