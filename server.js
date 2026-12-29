@@ -1063,10 +1063,14 @@ async function loadProducts(){
     document.getElementById("productPublished").checked=items.some(p=>p.published);
     const rows=document.getElementById("productPlanRows");rows.replaceChildren();
     const supplierPids=[...new Set(items.map(p=>String(p.supplier_product_id||"").trim()).filter(Boolean))];
-    document.getElementById("sharedSupplierPid").value=supplierPids[0]||"";
-    document.getElementById("bulkProductPlans").value=items.map(p=>productNameInfo(p.name).duration+" | "+String(p.price)+" | "+String(p.supplier_duration||"")).join("\\n");
-    items.forEach(p=>addProductPlanRow(productNameInfo(p.name).duration,String(p.price),String(p.supplier_duration||"")));
-    if(supplierPids.length>1)document.getElementById("productMessage").textContent="Note: Is product ke plans mein alag-alag Supplier PID the. Edit karne se pehle ek common PID verify karein.";
+    const hasReja=items.some(p=>/^PS:\\d{1,20}$/i.test(String(p.supplier_product_id||"").trim()));
+    document.getElementById("productSupplier").value=hasReja?"reja":"banti";
+    document.getElementById("sharedSupplierPid").value=hasReja?"":(supplierPids[0]||"");
+    document.getElementById("bulkProductPlans").value=items.map(p=>productNameInfo(p.name).duration+" | "+String(p.price)+" | "+String(p.supplier_duration||"")).join("\\\\n");
+    items.forEach(p=>addProductPlanRow(productNameInfo(p.name).duration,String(p.price),String(p.supplier_duration||""),String(p.supplier_product_id||"").replace(/^PS:/i,"")));
+    setProductSupplierMode();
+    if(hasReja){try{await loadRejaServiceCatalog();}catch(error){document.getElementById("productMessage").textContent="Reja catalog load nahi hua: "+error.message;}}
+    if(!hasReja&&supplierPids.length>1)document.getElementById("productMessage").textContent="Note: Banti ke plans mein alag Supplier PID the. Common PID verify karein.";
     document.getElementById("productEditor").hidden=false;
     document.getElementById("productSave").textContent="Update Product and Durations";
     document.getElementById("productMessage").textContent="Editing: "+base;
@@ -1116,17 +1120,42 @@ async function loadProducts(){
   });
  }catch(e){document.getElementById("productMessage").textContent=e.message;}
 }
-const productPlanSeed=[{duration:"",price:"",supplierDuration:""}];
-function addProductPlanRow(duration="",price="",supplierDuration=""){
+const productPlanSeed=[{duration:"",price:"",supplierDuration:"",supplierPid:""}];
+let rejaServiceCatalog=[];
+async function loadRejaServiceCatalog(){
+ const status=document.getElementById("rejaCatalogStatus"),button=document.getElementById("loadRejaServices");
+ if(status)status.textContent="Reja services load ho rahi hain...";if(button)button.disabled=true;
+ try{const data=await api("/api/admin/reja-services");rejaServiceCatalog=Array.isArray(data.services)?data.services:[];
+  if(!rejaServiceCatalog.length)throw new Error("Reja catalog mein koi valid PID nahi mila.");
+  document.querySelectorAll("#productPlanRows .product-plan-row").forEach(row=>refreshRejaServiceSelect(row));
+  if(status)status.textContent=rejaServiceCatalog.length+" Reja services loaded. Har duration ke saamne sahi PID select karein.";return rejaServiceCatalog;
+ }catch(error){if(status)status.textContent=error.message;throw error;}finally{if(button)button.disabled=false;}
+}
+function refreshRejaServiceSelect(row){
+ const select=row.querySelector(".product-plan-reja-service");if(!select)return;const selected=String(row.dataset.supplierPid||"");select.replaceChildren();
+ const first=document.createElement("option");first.value="";first.textContent="Reja duration / PID select karein";select.appendChild(first);
+ rejaServiceCatalog.forEach(service=>{const option=document.createElement("option");option.value=String(service.pid);option.textContent=service.name+" · "+(service.duration||"Duration n/a")+" · PID "+service.pid+(service.device_type?" · "+service.device_type:"");select.appendChild(option);});
+ select.value=selected;const chosen=rejaServiceCatalog.find(service=>String(service.pid)===selected),info=row.querySelector(".product-plan-api-duration");
+ if(info)info.textContent=chosen?"Reja: "+chosen.duration+" · PID "+chosen.pid+(chosen.price!=null?" · Supplier price ₹"+chosen.price:""):"Reja service select nahi hui";
+}
+function addProductPlanRow(duration="",price="",supplierDuration="",supplierPid=""){
  const root=document.getElementById("productPlanRows"),row=document.createElement("div");row.className="card product-plan-row";row.style.cssText="padding:10px;margin:8px 0;border:1px solid #334155";
- row.dataset.supplierDuration=String(supplierDuration||"");
+ row.dataset.supplierDuration=String(supplierDuration||"");row.dataset.supplierPid=String(supplierPid||"");
  const fields=document.createElement("div");fields.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px";
  const time=document.createElement("input");time.className="product-plan-duration";time.required=true;time.maxLength=80;time.placeholder="Shop duration";time.value=duration;time.style.width="100%";
  const cost=document.createElement("input");cost.className="product-plan-price";cost.required=true;cost.type="number";cost.min="0";cost.max="1000000";cost.step="0.01";cost.placeholder="Price ₹";cost.value=price;cost.style.width="100%";
+ const rejaSelect=document.createElement("select");rejaSelect.className="product-plan-reja-service";rejaSelect.style.cssText="display:none;grid-column:1/-1;width:100%";rejaSelect.onchange=()=>{row.dataset.supplierPid=rejaSelect.value;refreshRejaServiceSelect(row);};
  const apiInfo=document.createElement("small");apiInfo.className="product-plan-api-duration";apiInfo.textContent=supplierDuration?"API: "+supplierDuration:"API duration not set";apiInfo.style.cssText="display:block;grid-column:1/-1;color:#94a3b8;font-size:11px;overflow-wrap:anywhere";
  const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.style.cssText="background:#7f1d1d;color:white;grid-column:1/-1";remove.onclick=()=>row.remove();
- fields.append(time,cost);row.append(fields,apiInfo,remove);root.appendChild(row);
+ fields.append(time,cost,rejaSelect);row.append(fields,apiInfo,remove);root.appendChild(row);refreshRejaServiceSelect(row);
 }
+function setProductSupplierMode(){
+ const reja=document.getElementById("productSupplier")?.value==="reja";
+ const bantiWrap=document.getElementById("bantiPidWrap"),catalogWrap=document.getElementById("rejaCatalogWrap");
+ if(bantiWrap)bantiWrap.hidden=reja;if(catalogWrap)catalogWrap.hidden=!reja;
+ document.querySelectorAll("#productPlanRows .product-plan-row").forEach(row=>{const select=row.querySelector(".product-plan-reja-service");if(select)select.style.display=reja?"block":"none";const info=row.querySelector(".product-plan-api-duration");if(reja)refreshRejaServiceSelect(row);else if(info)info.textContent=row.dataset.supplierDuration?"API: "+row.dataset.supplierDuration:"API duration not set";});
+}
+
 function generateProductPlansFromBulk(){
  const raw=document.getElementById("bulkProductPlans").value.trim();
  if(!raw)throw new Error("Pehle plans paste karein.");
@@ -1156,7 +1185,7 @@ function clearProductForm(){
  document.getElementById("productVideoUrl").value="";
  document.getElementById("productVideoFile").value="";
  document.getElementById("videoUploadStatus").textContent="";
- document.getElementById("productPlanRows").replaceChildren();document.getElementById("sharedSupplierPid").value="";document.getElementById("bulkProductPlans").value="";productPlanSeed.forEach(p=>addProductPlanRow(p.duration,p.price,p.supplierDuration));
+ document.getElementById("productPlanRows").replaceChildren();document.getElementById("sharedSupplierPid").value="";document.getElementById("productSupplier").value="banti";document.getElementById("bulkProductPlans").value="";productPlanSeed.forEach(p=>addProductPlanRow(p.duration,p.price,p.supplierDuration,p.supplierPid));setProductSupplierMode();
  document.getElementById("productSave").textContent="Add Product";
  document.getElementById("productMessage").textContent="";
  document.getElementById("productEditor").hidden=true;
@@ -1164,6 +1193,8 @@ function clearProductForm(){
 document.getElementById("showProductForm").addEventListener("click",()=>{const editor=document.getElementById("productEditor");if(editor.hidden){clearProductForm();editor.hidden=false;}else{editor.hidden=false;}const rows=document.getElementById("productPlanRows");if(rows&&!rows.querySelector(".product-plan-row"))addProductPlanRow();document.getElementById("productName").focus({preventScroll:true});editor.scrollIntoView({behavior:"smooth",block:"start"});});
 document.getElementById("showKeyForm").onclick=()=>{const editor=document.getElementById("keyEditor");if(editor.hidden){clearKeyGroupForm();editor.hidden=false;document.getElementById("keyGroupName").focus();}else{editor.hidden=true;}};
 const addProductPlanButton=document.getElementById("addProductPlan");if(addProductPlanButton)addProductPlanButton.onclick=()=>addProductPlanRow();
+document.getElementById("productSupplier").addEventListener("change",async()=>{setProductSupplierMode();if(document.getElementById("productSupplier").value==="reja"&&!rejaServiceCatalog.length){try{await loadRejaServiceCatalog();}catch{}}});
+document.getElementById("loadRejaServices").addEventListener("click",async()=>{try{await loadRejaServiceCatalog();}catch{}});
 document.getElementById("generateProductPlans").onclick=()=>{
  const status=document.getElementById("productMessage");
  try{const count=generateProductPlansFromBulk();status.textContent=count+" plans ready. Duration aur price check karke Save karein.";}
@@ -1181,12 +1212,12 @@ document.getElementById("productForm").onsubmit=async e=>{
   const displayOrder=Number(document.getElementById("productDisplayOrder").value);
   if(!Number.isInteger(displayOrder)||displayOrder<1||displayOrder>10000)throw new Error("Product number 1 se 10000 ke beech enter karein.");
   const planElements=[...document.querySelectorAll("#productPlanRows .product-plan-row")];
-  const sharedPid=document.getElementById("sharedSupplierPid").value.trim();
-  if(sharedPid&&!/^(?:\d{1,20}|PS:\d{1,20})$/i.test(sharedPid))throw new Error("Banti PID number mein ya PanelStore PID PS:107 format mein enter karein.");
-  const rows=planElements.map(row=>({duration:row.querySelector(".product-plan-duration").value.trim(),price:Number(row.querySelector(".product-plan-price").value),supplier_product_id:sharedPid,supplier_duration:String(row.dataset.supplierDuration||"").trim()}));
+  const supplierMode=document.getElementById("productSupplier").value;\n  const sharedPid=document.getElementById("sharedSupplierPid").value.trim();
+  if(supplierMode==="banti"&&sharedPid&&!/^\\\\d{1,20}$/.test(sharedPid))throw new Error("Banti Supplier PID sirf number mein enter karein.");
+  const rows=planElements.map(row=>({duration:row.querySelector(".product-plan-duration").value.trim(),price:Number(row.querySelector(".product-plan-price").value),supplier_product_id:supplierMode==="reja"?(row.dataset.supplierPid?"PS:"+row.dataset.supplierPid:""):sharedPid,supplier_duration:supplierMode==="reja"?"":String(row.dataset.supplierDuration||"").trim()}));
   if(!base||base.length>100)throw new Error("Valid product name enter karein.");
   if(!rows.length)throw new Error("Kam se kam ek duration-price option add karein.");
-  const seen=new Set();for(const row of rows){const key=row.duration.toLowerCase();if(!row.duration||row.duration.length>80||seen.has(key))throw new Error("Har duration bharein aur duplicate duration na rakhein.");if(!Number.isFinite(row.price)||row.price<0||row.price>1000000)throw new Error("Har duration ki valid price enter karein.");if((row.supplier_product_id&&!/^(?:\d{1,20}|PS:\d{1,20})$/i.test(row.supplier_product_id))||(!/^PS:\d{1,20}$/i.test(row.supplier_product_id||"")&&Boolean(row.supplier_product_id)!==Boolean(row.supplier_duration)))throw new Error("Banti ke liye Supplier PID aur exact API duration dono bharein; PanelStore ke liye PS:107 PID kaafi hai.");if(row.supplier_duration.length>80)throw new Error("Supplier duration 80 characters se kam rakhein.");seen.add(key);}
+  const seen=new Set();for(const row of rows){const key=row.duration.toLowerCase();if(!row.duration||row.duration.length>80||seen.has(key))throw new Error("Har duration bharein aur duplicate duration na rakhein.");if(!Number.isFinite(row.price)||row.price<0||row.price>1000000)throw new Error("Har duration ki valid price enter karein.");if(supplierMode==="reja"&&!/^PS:\\d{1,20}$/i.test(row.supplier_product_id||""))throw new Error("Har duration ke liye Reja ka service/PID select karein.");if(supplierMode==="banti"&&((row.supplier_product_id&&!/^\\d{1,20}$/.test(row.supplier_product_id))||Boolean(row.supplier_product_id)!==Boolean(row.supplier_duration)))throw new Error("Banti ke liye Supplier PID aur exact API duration dono bharein.");if(row.supplier_duration.length>80)throw new Error("Supplier duration 80 characters se kam rakhein.");seen.add(key);}
   status.textContent=id?"Product aur durations update ho rahe hain...":"Product aur durations add ho rahe hain...";
   let imageUrl=document.getElementById("productImage").value.trim();
   const imageStatus=document.getElementById("imageUploadStatus"),imageFile=document.getElementById("productImageFile").files[0];
