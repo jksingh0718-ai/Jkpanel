@@ -1144,7 +1144,7 @@ function addProductPlanRow(duration="",price="",supplierDuration="",supplierPid=
  const fields=document.createElement("div");fields.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px";
  const time=document.createElement("input");time.className="product-plan-duration";time.required=true;time.maxLength=80;time.placeholder="Shop duration";time.value=duration;time.style.width="100%";
  const cost=document.createElement("input");cost.className="product-plan-price";cost.required=true;cost.type="number";cost.min="0";cost.max="1000000";cost.step="0.01";cost.placeholder="Price ₹";cost.value=price;cost.style.width="100%";
- const rejaSelect=document.createElement("select");rejaSelect.className="product-plan-reja-service";rejaSelect.style.cssText="display:none;grid-column:1/-1;width:100%";rejaSelect.onchange=()=>{row.dataset.supplierPid=rejaSelect.value;refreshRejaServiceSelect(row);};
+ const rejaSelect=document.createElement("select");rejaSelect.className="product-plan-reja-service";rejaSelect.style.cssText="display:"+(document.getElementById("productSupplier")?.value==="reja"?"block":"none")+";grid-column:1/-1;width:100%";rejaSelect.onchange=()=>{row.dataset.supplierPid=rejaSelect.value;refreshRejaServiceSelect(row);};
  const apiInfo=document.createElement("small");apiInfo.className="product-plan-api-duration";apiInfo.textContent=supplierDuration?"API: "+supplierDuration:"API duration not set";apiInfo.style.cssText="display:block;grid-column:1/-1;color:#94a3b8;font-size:11px;overflow-wrap:anywhere";
  const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.style.cssText="background:#7f1d1d;color:white;grid-column:1/-1";remove.onclick=()=>row.remove();
  fields.append(time,cost,rejaSelect);row.append(fields,apiInfo,remove);root.appendChild(row);refreshRejaServiceSelect(row);
@@ -1170,7 +1170,7 @@ function generateProductPlansFromBulk(){
  const seen=new Set();
  for(const plan of parsed){const key=plan.duration.toLowerCase();if(seen.has(key))throw new Error("Duplicate shop duration: "+plan.duration);seen.add(key);}
  const root=document.getElementById("productPlanRows");root.replaceChildren();
- parsed.forEach(plan=>addProductPlanRow(plan.duration,plan.price,plan.supplierDuration));
+ parsed.forEach(plan=>addProductPlanRow(plan.duration,plan.price,plan.supplierDuration));setProductSupplierMode();
  return parsed.length;
 }
 function clearProductForm(){
