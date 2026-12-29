@@ -1255,8 +1255,8 @@ function setProductSupplierMode(){
  const bantiWrap=document.getElementById("bantiPidWrap"),catalogWrap=document.getElementById("rejaCatalogWrap");
  if(bantiWrap)bantiWrap.hidden=reja;if(catalogWrap)catalogWrap.hidden=!reja;
  document.querySelectorAll("#productPlanRows .product-plan-row").forEach(row=>{
-  const select=row.querySelector(".product-plan-reja-service"),search=row.querySelector(".product-plan-reja-search");
-  if(select)select.style.display=reja?"block":"none";
+  const picker=row.querySelector(".product-plan-reja-picker"),search=row.querySelector(".product-plan-reja-search");
+  if(picker)picker.style.display=reja?"block":"none";
   if(search)search.style.display=reja?"block":"none";
   const info=row.querySelector(".product-plan-api-duration");
   if(reja)refreshRejaServiceSelect(row);else if(info)info.textContent=row.dataset.supplierDuration?"API: "+row.dataset.supplierDuration:"API duration not set";
