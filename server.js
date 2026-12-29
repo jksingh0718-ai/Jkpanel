@@ -564,6 +564,70 @@ small{color:#a6b2c0}
 #adminMenu button:nth-child(1){background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}#adminMenu button:nth-child(2){background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff}#adminMenu button:nth-child(3){background:linear-gradient(135deg,#ec4899,#be185d);color:#fff}#adminMenu button:nth-child(4){background:linear-gradient(135deg,#10b981,#047857);color:#fff}#adminMenu button:nth-child(5){background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}#adminMenu button[data-action="logout"]{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff}
 .search-box{width:100%;background:#0b1220;color:white;border:1px solid #334155;padding:13px;margin:8px 0 14px}
 @media(max-width:480px){body{padding:10px}.admin-tabs button{font-size:12px}}
+
+/* Compact admin UI: scoped only to /admin, leaving the public shop untouched. */
+*{box-sizing:border-box}
+body{font-size:13px;line-height:1.4;padding:10px;padding-bottom:82px}
+main{max-width:780px}
+h1{font-size:21px;line-height:1.2}
+h2{font-size:18px;margin:10px 0}
+h3{font-size:15px}
+h4{font-size:13px}
+p{font-size:13px}
+.card{padding:10px;margin:8px 0;border-radius:9px}
+input,button,select,textarea{font:inherit;font-size:13px;padding:8px 9px;margin:4px 0;border-radius:7px;min-height:34px}
+button{font-weight:650}
+label{font-size:12px;font-weight:600;display:inline-block;margin:3px 0}
+small{font-size:11px;line-height:1.35}
+#adminTitle{font-size:20px;margin:5px 0 10px}
+#adminTitle span{font-size:inherit}
+#adminMenu{padding:4px}
+#adminMenu button{font-size:12px;padding:8px 9px;margin:2px 0}
+.admin-tabs{gap:5px;margin:8px 0 12px}
+.admin-tabs button{font-size:12px;padding:8px 5px;min-height:34px}
+#userSearch,#productSearch,.search-box{font-size:13px;padding:9px 10px;min-height:38px;margin:5px 0 9px}
+#refreshCustomers,#tab-products #refreshProducts,#tab-products #showProductForm,#tab-products #testAllProducts{font-size:12px;min-height:34px;padding:7px 10px;margin:4px 5px 7px 0;border-radius:8px}
+#customerList>p{font-size:14px;margin:10px 0}
+#customerList .card{padding:10px!important;margin:7px 0;border-radius:9px}
+#customerList .card h3{font-size:15px;line-height:1.25;font-weight:700}
+#customerList .card strong{font-size:12px!important}
+#customerList .card button{font-size:12px;padding:7px 10px;min-height:32px;border-radius:7px!important}
+#customerList .card [hidden]{display:none!important}
+#customerList .card h4{font-size:12px;margin:8px 0 5px}
+#customerList .card form button{width:100%;min-height:34px}
+#tab-products h2{font-size:18px}
+#productEditor h3{font-size:15px;margin:8px 0}
+#productEditor>.card{padding:10px;margin:7px 0}
+#productForm{font-size:12px}
+#productForm label{font-size:12px;margin:2px 0}
+#productForm input,#productForm select,#productForm textarea{width:100%;font-size:13px;min-height:36px;padding:8px 9px}
+#productForm h4{font-size:13px;margin:9px 0 5px!important}
+#productForm>div[style*="padding:10px 12px"]{padding:8px!important;font-size:11px!important;line-height:1.45!important}
+#productForm>div[style*="linear-gradient(145deg"]{padding:9px!important;margin:7px 0!important;border-radius:9px!important}
+#productForm #supplierHelp,#productForm #bantiPidWrap small,#productForm #rejaCatalogStatus{font-size:10px!important}
+#productForm #productSupplier{font-size:12px}
+#productForm #productPlanRows{display:grid;grid-template-columns:1fr;gap:5px}
+#productForm .product-plan-row{padding:8px!important;margin:3px 0!important;border-radius:8px!important}
+#productForm .product-plan-row input,#productForm .product-plan-row select{font-size:12px;min-height:34px;padding:7px 8px}
+#productForm .product-plan-row button{font-size:11px;min-height:29px;padding:5px 9px}
+#productForm .product-plan-api-duration{font-size:10px!important}
+#productSave,#productCancel,#addProductPlan{font-size:12px;min-height:35px;padding:7px 11px}
+#productMessage,#keyGroupMessage{font-size:12px}
+#productHealthResults .health-panel{padding:8px;border-radius:9px}
+#productHealthResults .health-row{padding:8px;border-radius:9px}
+#productHealthResults .health-list{grid-template-columns:1fr;gap:6px}
+#tab-keys .card,#tab-resellers .card,#tab-profile .card{padding:10px;margin:7px 0}
+.admin-bottom-nav{gap:2px}
+@media(max-width:700px){
+ body{padding:8px;padding-bottom:76px}
+ #adminTitle{font-size:19px;gap:7px;margin:4px 0 8px}
+ #adminMenuToggle{min-width:35px!important;min-height:34px!important;padding:5px 8px!important;font-size:18px!important}
+ .admin-bottom-nav{padding:4px 3px calc(4px + env(safe-area-inset-bottom))}
+ .admin-bottom-nav button{font-size:10px;padding:3px 1px;gap:1px;min-height:43px}
+ .admin-bottom-nav button .nav-icon{font-size:18px}
+ #tab-products .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:701px){body{padding:14px;padding-bottom:90px}}
 </style>
 </head>
 <body><main>
