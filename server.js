@@ -607,11 +607,11 @@ small{font-size:11px;line-height:1.35}
 #productForm #supplierHelp,#productForm #bantiPidWrap small,#productForm #rejaCatalogStatus{font-size:10px!important}
 #productForm #productSupplier{font-size:12px}
 #productForm #productPlanRows{display:grid;grid-template-columns:1fr;gap:5px}
-#productForm .product-plan-row{padding:8px!important;margin:7px 0!important;border-radius:9px!important;position:relative}
-#productForm .product-plan-row>div{gap:6px!important}
-#productForm .product-plan-row input{font-size:13px!important;min-height:38px!important;height:38px!important;padding:7px 8px!important;line-height:1.2;box-sizing:border-box}
-#productForm .product-plan-row button{font-size:15px!important;min-height:36px!important;height:36px!important;padding:4px 8px!important}
-#productForm .product-plan-api-duration{font-size:11px!important;line-height:1.3;min-height:14px}
+#productForm .product-plan-row{padding:11px!important;margin:9px 0!important;border-radius:10px!important;position:relative}
+#productForm .product-plan-row>div{gap:7px!important}
+#productForm .product-plan-row input{font-size:16px!important;min-height:48px!important;height:48px!important;padding:9px 10px!important;line-height:1.25;box-sizing:border-box}
+#productForm .product-plan-row button{font-size:17px!important;min-height:44px!important;height:44px!important;padding:6px 10px!important}
+#productForm .product-plan-api-duration{font-size:13px!important;line-height:1.4;min-height:17px}
 #productForm .product-plan-reja-results{position:absolute;z-index:9999;left:0;right:0;top:calc(100% + 3px);max-height:210px;overflow:auto;background:#fff;color:#111827;border:1px solid #94a3b8;border-radius:7px;box-shadow:0 8px 24px #0005}
 #productForm .reja-result-option{display:block;width:100%;min-height:27px!important;height:27px!important;padding:4px 7px!important;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;background:#fff;color:#111827;text-align:left;font-size:10px!important;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #productForm .reja-result-empty{padding:7px;font-size:10px;color:#475569}
@@ -1235,7 +1235,7 @@ function refreshRejaServiceSelect(row){
 function addProductPlanRow(duration="",price="",supplierDuration="",supplierPid=""){
  const root=document.getElementById("productPlanRows"),row=document.createElement("div");row.className="card product-plan-row";row.style.cssText="padding:5px;margin:3px 0;border:1px solid #334155;position:relative";
  row.dataset.supplierDuration=String(supplierDuration||"");row.dataset.supplierPid=String(supplierPid||"");
- const fields=document.createElement("div");fields.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 82px minmax(0,1.35fr) 34px;gap:4px;align-items:center";
+ const fields=document.createElement("div");fields.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1.35fr) 40px;gap:4px;align-items:center";
  const time=document.createElement("input");time.className="product-plan-duration";time.required=true;time.maxLength=80;time.placeholder="Duration";time.value=duration;time.style.cssText="width:100%;min-width:0";
  const cost=document.createElement("input");cost.className="product-plan-price";cost.required=true;cost.type="number";cost.min="0";cost.max="1000000";cost.step="0.01";cost.placeholder="₹";cost.value=price;cost.style.cssText="width:100%;min-width:0";
  const picker=document.createElement("div");picker.className="product-plan-reja-picker";picker.style.cssText="position:relative;min-width:0;display:"+(document.getElementById("productSupplier")?.value==="reja"?"block":"none");
