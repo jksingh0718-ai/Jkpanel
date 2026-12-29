@@ -1211,11 +1211,11 @@ function renderRejaSearchResults(row, query=""){
  if(!search||!list)return;
  const q=String(query||"").trim().toLowerCase();
  list.replaceChildren();
- const matches=rejaServiceCatalog.filter(service=>!q||[service.pid,service.name,service.panel_name,service.category,service.duration,service.device_type].some(value=>String(value||"").toLowerCase().includes(q))).slice(0,60);
+ const matches=rejaServiceCatalog.filter(service=>!q||[service.pid,service.name,service.panel_name,service.product_labels,service.search_text,service.category,service.duration,service.device_type].some(value=>String(value||"").toLowerCase().includes(q))).slice(0,60);
  if(!matches.length){const empty=document.createElement("div");empty.className="reja-result-empty";empty.textContent="No matching PID";list.appendChild(empty);}
  matches.forEach(service=>{
   const option=document.createElement("button");option.type="button";option.className="reja-result-option";
-  const label=[String(service.panel_name||service.category||""),String(service.name||"Service"),String(service.duration||"N/A"),"PID "+service.pid,String(service.device_type||"")].filter(Boolean).join(" · ");
+  const label=[String(service.product_labels||service.panel_name||service.category||""),String(service.name||"Service"),String(service.duration||"N/A"),"PID "+service.pid,String(service.device_type||"")].filter(Boolean).join(" · ");
   option.textContent=label;option.title=label;
   option.onclick=()=>{
    row.dataset.supplierPid=String(service.pid);
@@ -2735,7 +2735,7 @@ app.get("/api/admin/reja-services", isAdmin, async (req, res) => {
     const raw = await response.text(); let result;
     try { result = raw ? JSON.parse(raw) : {}; } catch { throw new Error("Reja ne invalid response diya."); }
     if (!response.ok || result.status !== "success" || !Array.isArray(result.services)) throw new Error(String(result.error || result.message || "Reja services load nahi hui.").slice(0, 200));
-    const services = result.services.filter(s => s && /^\d{1,20}$/.test(String(s.pid || s.service_id || ""))).map(s => ({ pid: String(s.pid || s.service_id), name: String(s.name || s.service_name || "Service").slice(0, 120), panel_name: String(s.panel_name || s.panel || s.product_name || s.product || "").slice(0, 120), category: String(s.category || s.group_name || "").slice(0, 120), duration: String(s.duration || "").slice(0, 80), device_type: String(s.device_type || "").slice(0, 40), price: s.price == null ? null : String(s.price), status: String(s.status || "") }));
+    const services = result.services.filter(s => s && /^\d{1,20}$/.test(String(s.pid || s.service_id || ""))).map(s => { const namedFields=Object.entries(s).filter(([key,value]) => /(name|panel|product|game|brand|title|category)/i.test(key) && (typeof value === "string" || typeof value === "number")).map(([key,value]) => String(value).trim()).filter(Boolean); const searchText=Object.entries(s).filter(([,value]) => typeof value === "string" || typeof value === "number").map(([,value]) => String(value)).join(" "); return { pid: String(s.pid || s.service_id), name: String(s.name || s.service_name || "Service").slice(0, 120), panel_name: String(s.panel_name || s.panel || s.product_name || s.product || "").slice(0, 120), product_labels: [...new Set(namedFields)].join(" · ").slice(0, 300), search_text: searchText.slice(0, 1500), category: String(s.category || s.group_name || "").slice(0, 120), duration: String(s.duration || "").slice(0, 80), device_type: String(s.device_type || "").slice(0, 40), price: s.price == null ? null : String(s.price), status: String(s.status || "") }; });
     return res.json({ services });
   } catch (e) { console.error("Reja services lookup failed:", e.message); return res.status(502).json({ error: e.message || "Reja catalog load nahi hua." }); }
 });
