@@ -1182,7 +1182,7 @@ document.getElementById("productForm").onsubmit=async e=>{
   const rows=planElements.map(row=>({duration:row.querySelector(".product-plan-duration").value.trim(),price:Number(row.querySelector(".product-plan-price").value),supplier_product_id:sharedPid,supplier_duration:String(row.dataset.supplierDuration||"").trim()}));
   if(!base||base.length>100)throw new Error("Valid product name enter karein.");
   if(!rows.length)throw new Error("Kam se kam ek duration-price option add karein.");
-  const seen=new Set();for(const row of rows){const key=row.duration.toLowerCase();if(!row.duration||row.duration.length>80||seen.has(key))throw new Error("Har duration bharein aur duplicate duration na rakhein.");if(!Number.isFinite(row.price)||row.price<0||row.price>1000000)throw new Error("Har duration ki valid price enter karein.");if((row.supplier_product_id&&!/^(?:\d{1,20}|PS:\d{1,20})$/i.test(row.supplier_product_id))||(Boolean(row.supplier_product_id)!==Boolean(row.supplier_duration)))throw new Error("Supplier PID aur exact API duration dono sahi bharein, ya dono blank chhodein.");if(row.supplier_duration.length>80)throw new Error("Supplier duration 80 characters se kam rakhein.");seen.add(key);}
+  const seen=new Set();for(const row of rows){const key=row.duration.toLowerCase();if(!row.duration||row.duration.length>80||seen.has(key))throw new Error("Har duration bharein aur duplicate duration na rakhein.");if(!Number.isFinite(row.price)||row.price<0||row.price>1000000)throw new Error("Har duration ki valid price enter karein.");if((row.supplier_product_id&&!/^(?:\d{1,20}|PS:\d{1,20})$/i.test(row.supplier_product_id))||(!/^PS:\d{1,20}$/i.test(row.supplier_product_id||"")&&Boolean(row.supplier_product_id)!==Boolean(row.supplier_duration)))throw new Error("Banti ke liye Supplier PID aur exact API duration dono bharein; PanelStore ke liye PS:107 PID kaafi hai.");if(row.supplier_duration.length>80)throw new Error("Supplier duration 80 characters se kam rakhein.");seen.add(key);}
   status.textContent=id?"Product aur durations update ho rahe hain...":"Product aur durations add ho rahe hain...";
   let imageUrl=document.getElementById("productImage").value.trim();
   const imageStatus=document.getElementById("imageUploadStatus"),imageFile=document.getElementById("productImageFile").files[0];
@@ -1818,7 +1818,7 @@ app.patch("/api/admin/orders/:id/payment", isAdmin, async (req, res) => {
       "Payment_status": "paid",
       supplier_status: nextSupplierStatus,
       supplier_duration: duration,
-      supplier_error: usesSupplier && !duration ? "Unsupported supplier product duration." : null
+      supplier_error: usesSupplier && !isPanelStore && !duration ? "Unsupported supplier product duration." : null
     })
     .eq("id", req.params.id)
     .eq("Payment_status", "pending")
@@ -2447,11 +2447,13 @@ app.post("/api/orders", async (req, res) => {
     legacyId === "136" ? balaModsDuration(legacyName) :
     legacyId === "62" ? dripClientApkmodDuration(legacyName) :
     legacyId === "150" ? dripWireDuration(legacyName) : null;
-  const supplierProductId = String(product.supplier_product_id || legacyId || "").trim();
+  const rawSupplierProductId = String(product.supplier_product_id || legacyId || "").trim();
+  const isPanelStore = /^PS:\d{1,20}$/i.test(rawSupplierProductId);
+  const supplierProductId = isPanelStore ? rawSupplierProductId.replace(/^PS:/i, "") : rawSupplierProductId;
   const duration = String(product.supplier_duration || legacyDuration || "").trim();
   const usesSupplier = Boolean(supplierProductId || duration);
-  if (usesSupplier && (!/^\d{1,20}$/.test(supplierProductId) || !duration || duration.length > 80))
-    return res.status(400).json({ error: "Admin panel mein valid Supplier PID aur exact duration set karein." });
+  if (usesSupplier && (!/^\d{1,20}$/.test(supplierProductId) || (!isPanelStore && !duration) || duration.length > 80))
+    return res.status(400).json({ error: "Admin panel mein valid Supplier PID set karein; Banti ke liye exact duration bhi zaroori hai." });
 
   if (usesSupplier) {
     // Give customers a clear deposit redirect before attempting the atomic purchase.
@@ -2496,13 +2498,9 @@ app.post("/api/orders", async (req, res) => {
       return res.status(500).json({ error: "Order confirm nahi hua. Support se contact karein." });
     }
     try {
-      const delivered = await purchaseDripWireKey({
-        orderId,
-        userId: user.id,
-        productName: product.name,
-        duration,
-        supplierProductId
-      });
+      const delivered = isPanelStore
+        ? await purchasePanelStoreKey({ orderId, userId: user.id, productName: product.name, supplierProductId })
+        : await purchaseDripWireKey({ orderId, userId: user.id, productName: product.name, duration, supplierProductId });
       const [{ data: finalOrder }, { data: deliveredKeys }] = await Promise.all([
         supabase.from("orders")
           .select('id, created_at, "Product_name", "Amount", "Payment_status", "Order status", supplier_status')
@@ -2628,9 +2626,9 @@ app.get("/api/admin/product-health-check", isAdmin, async (req, res) => {
       } else if (/dripclient.*apkmod/i.test(name)) {
         supplierId = "62"; duration = dripClientApkmodDuration(name); automatic = true;
       }
-      if (String(p.supplier_product_id || "").trim() && String(p.supplier_duration || "").trim()) {
+      if (String(p.supplier_product_id || "").trim() && (/^PS:\d{1,20}$/i.test(String(p.supplier_product_id).trim()) || String(p.supplier_duration || "").trim())) {
         supplierId = String(p.supplier_product_id).trim();
-        duration = String(p.supplier_duration).trim();
+        duration = String(p.supplier_duration || "").trim();
         automatic = true;
       }
       const panelStore = /^PS:\d{1,20}$/i.test(String(supplierId || ""));
@@ -2743,8 +2741,8 @@ app.post("/api/admin/products", isAdmin, async (req, res) => {
   if (videoUrl && (videoUrl.length > 2000 || !/^https:\/\//i.test(videoUrl))) return res.status(400).json({ error: "Video URL https:// se shuru hona chahiye." });
   const supplierPid = String(req.body?.supplier_product_id || "").trim();
   const supplierDuration = String(req.body?.supplier_duration || "").trim();
-  if ((supplierPid && !/^(?:\d{1,20}|PS:\d{1,20})$/i.test(supplierPid)) || (Boolean(supplierPid) !== Boolean(supplierDuration)) || supplierDuration.length > 80)
-    return res.status(400).json({ error: "Valid Supplier PID aur exact API duration dono enter karein, ya dono blank chhodein." });
+  if ((supplierPid && !/^(?:\d{1,20}|PS:\d{1,20})$/i.test(supplierPid)) || (!/^PS:\d{1,20}$/i.test(supplierPid) && Boolean(supplierPid) !== Boolean(supplierDuration)) || supplierDuration.length > 80)
+    return res.status(400).json({ error: "Banti ke liye Supplier PID aur exact API duration dono enter karein; PanelStore ke liye PS:107 PID kaafi hai." });
   const { data, error } = await supabase.from("products")
     .insert({ name, price, image_url: imageUrl || null, video_url: videoUrl || null, published, description, display_order: displayOrder, supplier_product_id: supplierPid || null, supplier_duration: supplierDuration || null })
     .select("id, name, price, image_url, video_url, published, description, display_order, supplier_product_id, supplier_duration").single();
