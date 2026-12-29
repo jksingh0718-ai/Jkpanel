@@ -25,14 +25,16 @@ test("skips a cheaper supplier when its stock is insufficient", () => {
   assert.equal(order.total, 4);
 });
 
-test("returns the same result for a repeated order ID without deducting stock twice", () => {
+test("repeated order ID returns the original result and does not deduct stock twice", () => {
   const router = createDemoRouter();
   const request = { orderId: "TEST-IDEMPOTENT", sku: "CLOUD_STORAGE_30D", quantity: 1 };
   const first = router.placeDemoOrder(request);
   const second = router.placeDemoOrder(request);
   assert.equal(second.duplicate, true);
   assert.equal(second.delivery.reference, first.delivery.reference);
-  assert.equal(router.listQuotes("CLOUD_STORAGE_30D").find((q) => q.supplierId === first.supplier.toLowerCase().replaceAll(" ", "-")).stock, undefined);
+  const remaining = router.listQuotes("CLOUD_STORAGE_30D")
+    .find((quote) => quote.supplierId === "demo-supplier-b").stock;
+  assert.equal(remaining, 2);
 });
 
 test("rejects reuse of an order ID with different request data", () => {
