@@ -1219,10 +1219,10 @@ function renderRejaSearchResults(row, query=""){
   option.textContent=label;option.title=label;
   option.onclick=()=>{
    row.dataset.supplierPid=String(service.pid);
-   search.value="PID "+service.pid+" · "+String(service.name||"Service");
+   search.value=String(service.name||"Service")+" · PID "+service.pid;
    list.hidden=true;
    const info=row.querySelector(".product-plan-api-duration");
-   if(info)info.textContent="Selected: "+String(service.duration||"N/A")+" · PID "+service.pid+(service.price!=null?" · ₹"+service.price:"");
+   if(info)info.textContent="Selected: "+String(service.name||"Service")+" · "+String(service.duration||"N/A")+" · PID "+service.pid+(service.device_type?" · "+service.device_type:"")+(service.price!=null?" · ₹"+service.price:"");
   };
   list.appendChild(option);
  });
@@ -1233,9 +1233,9 @@ function refreshRejaServiceSelect(row){
  if(!search)return;
  const selected=String(row.dataset.supplierPid||"");
  const chosen=rejaServiceCatalog.find(service=>String(service.pid)===selected);
- if(chosen&&!search.matches(":focus"))search.value="PID "+chosen.pid;
+ if(chosen&&!search.matches(":focus"))search.value=String(chosen.name||"Service")+" · PID "+chosen.pid;
  const info=row.querySelector(".product-plan-api-duration");
- if(info)info.textContent=chosen?"Selected: "+String(chosen.duration||"N/A")+" · PID "+chosen.pid:"Reja PID not selected";
+ if(info)info.textContent=chosen?"Selected: "+String(chosen.name||"Service")+" · "+String(chosen.duration||"N/A")+" · PID "+chosen.pid+(chosen.device_type?" · "+chosen.device_type:"")+(chosen.price!=null?" · ₹"+chosen.price:""):"Reja PID not selected";
  if(list)list.hidden=true;
 }
 function addProductPlanRow(duration="",price="",supplierDuration="",supplierPid=""){
