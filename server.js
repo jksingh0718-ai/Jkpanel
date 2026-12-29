@@ -1043,7 +1043,7 @@ async function loadProducts(){
    const description=document.createElement("p");description.hidden=true;description.textContent=items.find(p=>p.description)?.description||"No description";
    const media=document.createElement("p");media.hidden=true;media.textContent=(items.find(p=>p.image_url)?.image_url||"No image")+(items.find(p=>p.video_url)?" · Video uploaded":"");
    const edit=document.createElement("button");edit.textContent="✎ Edit product details";edit.style.cssText="background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;border:0;border-radius:9px;margin:4px 6px 0 0";
-   edit.onclick=()=>{
+   edit.onclick=async()=>{
     document.getElementById("productId").value=items[0].id;
     document.getElementById("productName").value=base;
     document.getElementById("productDisplayOrder").value=String(Math.min(...items.map(p=>Number(p.display_order)||100)));
@@ -1212,8 +1212,9 @@ document.getElementById("productForm").onsubmit=async e=>{
   const displayOrder=Number(document.getElementById("productDisplayOrder").value);
   if(!Number.isInteger(displayOrder)||displayOrder<1||displayOrder>10000)throw new Error("Product number 1 se 10000 ke beech enter karein.");
   const planElements=[...document.querySelectorAll("#productPlanRows .product-plan-row")];
-  const supplierMode=document.getElementById("productSupplier").value;\n  const sharedPid=document.getElementById("sharedSupplierPid").value.trim();
-  if(supplierMode==="banti"&&sharedPid&&!/^\\\\d{1,20}$/.test(sharedPid))throw new Error("Banti Supplier PID sirf number mein enter karein.");
+  const supplierMode=document.getElementById("productSupplier").value;
+  const sharedPid=document.getElementById("sharedSupplierPid").value.trim();
+  if(supplierMode==="banti"&&sharedPid&&!/^\\d{1,20}$/.test(sharedPid))throw new Error("Banti Supplier PID sirf number mein enter karein.");
   const rows=planElements.map(row=>({duration:row.querySelector(".product-plan-duration").value.trim(),price:Number(row.querySelector(".product-plan-price").value),supplier_product_id:supplierMode==="reja"?(row.dataset.supplierPid?"PS:"+row.dataset.supplierPid:""):sharedPid,supplier_duration:supplierMode==="reja"?"":String(row.dataset.supplierDuration||"").trim()}));
   if(!base||base.length>100)throw new Error("Valid product name enter karein.");
   if(!rows.length)throw new Error("Kam se kam ek duration-price option add karein.");
@@ -2621,7 +2622,7 @@ app.get("/api/admin/reja-services", isAdmin, async (req, res) => {
     const raw = await response.text(); let result;
     try { result = raw ? JSON.parse(raw) : {}; } catch { throw new Error("Reja ne invalid response diya."); }
     if (!response.ok || result.status !== "success" || !Array.isArray(result.services)) throw new Error(String(result.error || result.message || "Reja services load nahi hui.").slice(0, 200));
-    const services = result.services.filter(s => s && /^\\d{1,20}$/.test(String(s.pid || s.service_id || ""))).map(s => ({ pid: String(s.pid || s.service_id), name: String(s.name || s.service_name || "Service").slice(0, 120), duration: String(s.duration || "").slice(0, 80), device_type: String(s.device_type || "").slice(0, 40), price: s.price == null ? null : String(s.price), status: String(s.status || "") }));
+    const services = result.services.filter(s => s && /^\d{1,20}$/.test(String(s.pid || s.service_id || ""))).map(s => ({ pid: String(s.pid || s.service_id), name: String(s.name || s.service_name || "Service").slice(0, 120), duration: String(s.duration || "").slice(0, 80), device_type: String(s.device_type || "").slice(0, 40), price: s.price == null ? null : String(s.price), status: String(s.status || "") }));
     return res.json({ services });
   } catch (e) { console.error("Reja services lookup failed:", e.message); return res.status(502).json({ error: e.message || "Reja catalog load nahi hua." }); }
 });
