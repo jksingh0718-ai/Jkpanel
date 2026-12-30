@@ -2616,6 +2616,46 @@ function showInlineProductKey(product,order,key){
   if(anchor&&line.parentElement!==card)card.insertBefore(line,anchor);
   else if(anchor&&line.nextElementSibling!==anchor)card.insertBefore(line,anchor);
 }
+let jkShopPendingQuantity=1;
+function ensureShopQuantityControls(){
+ const root=document.getElementById('shopProducts');
+ if(!root)return;
+ root.querySelectorAll('button.buy').forEach(buy=>{
+  const row=buy.parentElement;
+  if(!row||row.querySelector('.jk-quantity-control'))return;
+  const control=document.createElement('div');
+  control.className='jk-quantity-control';
+  control.dataset.quantity='1';
+  control.style.cssText='display:flex;align-items:center;justify-content:center;gap:0;flex:0 0 auto;height:38px;border:1px solid #454550;border-radius:12px;background:#24242a;overflow:hidden';
+  const minus=document.createElement('button');
+  minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease quantity');
+  minus.style.cssText='width:32px;height:36px;margin:0;padding:0;background:transparent;color:#fff;font-size:20px;font-weight:700;border-radius:0';
+  const value=document.createElement('span');
+  value.textContent='1';value.style.cssText='display:flex;align-items:center;justify-content:center;min-width:28px;height:36px;color:#fff;font-size:15px;font-weight:700';
+  const plus=document.createElement('button');
+  plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase quantity');
+  plus.style.cssText='width:32px;height:36px;margin:0;padding:0;background:transparent;color:#fff;font-size:20px;font-weight:700;border-radius:0';
+  minus.onclick=()=>{const n=Math.max(1,Number(control.dataset.quantity||1)-1);control.dataset.quantity=String(n);value.textContent=String(n);};
+  plus.onclick=()=>{const n=Math.min(10,Number(control.dataset.quantity||1)+1);control.dataset.quantity=String(n);value.textContent=String(n);};
+  control.append(minus,value,plus);
+  row.insertBefore(control,buy);
+ });
+}
+function setupShopQuantityControls(){
+ const root=document.getElementById('shopProducts');
+ if(!root||root.dataset.quantityReady==='1')return;
+ root.dataset.quantityReady='1';
+ const observer=new MutationObserver(()=>ensureShopQuantityControls());
+ observer.observe(root,{childList:true,subtree:true});
+ root.addEventListener('click',event=>{
+  const buy=event.target?.closest?.('button.buy');
+  if(!buy)return;
+  const control=buy.parentElement?.querySelector('.jk-quantity-control');
+  jkShopPendingQuantity=Math.max(1,Math.min(10,Number(control?.dataset.quantity||1)));
+ },true);
+ ensureShopQuantityControls();
+}
+setupShopQuantityControls();
 function confirmProductPurchase(product,quantity=jkShopPendingQuantity){
   if(!product || !product.id){showPopup('Purchase confirmation','Product details nahi mile. Page refresh karke dobara try karein.');return;}
   const existing=document.getElementById('jkPurchaseConfirmOverlay');
