@@ -701,6 +701,53 @@ body{background-color:#000!important}
 @media(prefers-reduced-motion:reduce){
  #shopProducts article .jk-product-features>div{animation:none!important;will-change:auto}
 }
+
+/* Final compact-card refinements: thinner description outlines, no icon tile, flatter media and card frame. */
+#shopProducts article{
+ padding:8px!important;
+ border-width:1px!important;
+ border-radius:15px!important;
+ box-shadow:0 0 12px #08d9ff18,0 0 14px #8b35ff14,0 8px 20px #0008!important;
+}
+#shopProducts article .product-video-thumb{
+ aspect-ratio:2.1/1!important;
+ max-height:155px!important;
+ min-height:0!important;
+ margin-bottom:8px!important;
+}
+#shopProducts article .product-video-thumb img,
+#shopProducts article>img,
+#shopProducts article video{
+ width:100%!important;
+ height:155px!important;
+ max-height:155px!important;
+ aspect-ratio:2.1/1!important;
+ object-fit:contain!important;
+ background:#030712!important;
+}
+#shopProducts article .jk-product-features>div{
+ border-width:1px!important;
+ border-left-width:3px!important;
+ border-radius:11px!important;
+}
+#shopProducts article .jk-product-features>div>span:first-child{
+ flex:0 0 18px!important;
+ width:18px!important;
+ height:18px!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#shopProducts article .jk-product-features>div>span:first-child svg{
+ width:18px!important;
+ height:18px!important;
+}
+
 </style>
 
 
