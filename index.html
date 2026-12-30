@@ -649,6 +649,87 @@ body{background-color:#000!important}
   box-shadow:0 0 10px #6248d933 !important;
 }
 </style>
+
+<style id="jk-profile-refresh">
+/* Cleaner profile screen: refined header, identity panel, wallet card and action rows. */
+#popup.profile-sky-screen #popupMessage>div{
+ background:#05070d!important;
+ background-image:radial-gradient(ellipse at 50% 0%,#14264a 0%,#05070d 46%)!important;
+}
+#popup.profile-sky-screen #popupMessage>div>div:first-child{
+ height:52px!important;
+ background:rgba(10,18,34,.94)!important;
+ border-bottom:1px solid #263a5c!important;
+}
+#popup.profile-sky-screen .jk-profile-sky{
+ height:150px!important;
+ border:0!important;
+ border-bottom:1px solid #294b7d!important;
+ box-shadow:inset 0 -24px 36px #02061788!important;
+}
+#popup.profile-sky-screen #profileAvatar{
+ width:82px!important;height:82px!important;
+ background:linear-gradient(145deg,#22d3ee,#2563eb 58%,#7c3aed)!important;
+ color:#fff!important;border:3px solid #dbeafe!important;
+ box-shadow:0 0 0 5px #38bdf822,0 10px 28px #2563eb66!important;
+}
+#popup.profile-sky-screen #profileEmail{
+ color:#f8fafc!important;font-size:15px!important;font-weight:800!important;
+}
+#popup.profile-sky-screen #profileUserId{
+ color:#8293ad!important;font-size:11px!important;
+}
+#popup.profile-sky-screen #profilePartnerBadge{
+ border:1px solid #60a5fa55!important;
+ padding:7px 14px!important;letter-spacing:.8px!important;
+}
+#popup.profile-sky-screen #profileWalletBalance{
+ font-size:29px!important;letter-spacing:.2px!important;
+ color:#f8fafc!important;
+}
+#popup.profile-sky-screen #profileWalletBalance{
+ text-shadow:0 0 18px #38bdf833!important;
+}
+#popup.profile-sky-screen #profileWalletBalance{
+ margin:10px 0 4px!important;
+}
+#popup.profile-sky-screen #profileWalletBalance{
+ font-variant-numeric:tabular-nums!important;
+}
+#popup.profile-sky-screen #profileWalletBalance{
+ line-height:1.2!important;
+}
+#popup.profile-sky-screen #popupMessage button:not(#profilePasswordSubmit){
+ min-height:52px!important;
+ padding:14px 15px!important;
+ background:linear-gradient(110deg,#101c31,#111a2b)!important;
+ border:1px solid #293c5d!important;
+ border-radius:14px!important;
+ box-shadow:0 5px 14px #0004!important;
+ font-size:13px!important;font-weight:700!important;
+ transition:transform .16s ease,border-color .16s ease!important;
+}
+#popup.profile-sky-screen #popupMessage button:not(#profilePasswordSubmit):active{
+ transform:scale(.985)!important;border-color:#38bdf8!important;
+}
+#popup.profile-sky-screen #popupMessage button[onclick*="toggleProfilePasswordForm"]{
+ background:linear-gradient(110deg,#14284a,#20204b)!important;
+ border-color:#6477d9!important;
+}
+#popup.profile-sky-screen #popupMessage button[onclick*="logoutCustomer"]{
+ background:linear-gradient(110deg,#3b111c,#641b29)!important;
+ border-color:#9f3345!important;
+}
+#popup.profile-sky-screen #popupMessage button[onclick="closePopup()"]{
+ background:#172033!important;border-color:#34445f!important;
+}
+#popup.profile-sky-screen #profilePasswordForm{
+ background:#0b1220!important;border-color:#334b70!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #popup.profile-sky-screen #popupMessage button{transition:none!important}
+}
+</style>
 </head>
 <body>
 
