@@ -2531,7 +2531,7 @@ app.get("/api/products", async (req, res) => {
   if (!supabase) return res.status(503).json({ error: "Database is not configured" });
   try {
     // Start catalogue retrieval and optional token validation together instead of serially.
-    const token = /^Bearer\\s+(.+)$/i.exec(req.headers.authorization || "");
+    const token = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || "");
     const userPromise = token ? getAuthenticatedUser(req) : Promise.resolve(null);
     let publicProducts = publicProductsCache.data;
     if (!publicProducts || Date.now() >= publicProductsCache.expiresAt) {
