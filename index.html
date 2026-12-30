@@ -636,7 +636,7 @@ main .box { }
 <div class="box" style="border-color:#10b981">
   <h3>Welcome to JK PANEL SHOP!</h3>
   <button id="dashboardAuthButton" type="button" onclick="openAuth('login')" style="display:none;width:100%;margin:0 0 10px;padding:13px;background:linear-gradient(120deg,#38bdf8,#6366f1,#a855f7);color:#fff;border:1px solid #93c5fd;border-radius:12px;font-weight:900;box-shadow:0 5px 16px #6366f155">🔐 LOGIN / REGISTER</button>
-  <button class="action" onclick="deposit()">+ ADD WALLET BALANCE</button>
+  <button class="action" id="addWalletBalanceButton" onclick="deposit()" style="display:none">+ ADD WALLET BALANCE</button>
   <a class="action purple" href="https://t.me/+EoW7LdmYO20zZGY9" target="_blank" rel="noopener">✈️ JOIN TELEGRAM CHANNEL</a>
 </div>
 
@@ -737,6 +737,8 @@ function updateAccountBar(email){
   if(menuLogout)menuLogout.style.display=email?'block':'none';
   const dashboardAuthButton=document.getElementById('dashboardAuthButton');
   if(dashboardAuthButton)dashboardAuthButton.style.display=email?'none':'block';
+  const addWalletBalanceButton=document.getElementById('addWalletBalanceButton');
+  if(addWalletBalanceButton)addWalletBalanceButton.style.display=email?'block':'none';
   const bar=document.getElementById('accountBar');
   if(!bar)return;
   bar.replaceChildren();
