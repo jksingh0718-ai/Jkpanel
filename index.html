@@ -844,6 +844,20 @@ body{background-color:#000!important}
  #popup.profile-sky-screen #popupMessage button{transition:none!important}
 }
 </style>
+
+<style id="jk-compact-duration-list">
+/* Compact purchase panel so more durations fit on a phone screen. */
+#shopProducts article .purchase-plans-toggle,
+#shopProducts article>button[aria-expanded="false"],
+#shopProducts article>button[aria-expanded="true"]{min-height:29px!important;height:29px!important;padding:2px 8px!important;margin-top:4px!important;font-size:11px!important;border-radius:12px!important}
+#shopProducts article [style*="padding:13px 0"]{gap:7px!important;padding:7px 0!important;min-height:0!important}
+#shopProducts article [style*="padding:13px 0"] p:first-child{font-size:12px!important;line-height:1.15!important;margin:0!important}
+#shopProducts article [style*="padding:13px 0"] p:nth-child(2){font-size:12px!important;line-height:1.15!important;margin-top:3px!important}
+#shopProducts article [style*="padding:13px 0"] .buy{min-height:27px!important;height:27px!important;padding:3px 9px!important;font-size:11px!important;border-radius:7px!important}
+#shopProducts article .jk-quantity-control{height:28px!important;border-radius:8px!important}
+#shopProducts article .jk-quantity-control button{width:23px!important;height:26px!important;font-size:16px!important;padding:0!important}
+#shopProducts article .jk-quantity-control span{min-width:20px!important;height:26px!important;font-size:12px!important}
+</style>
 </head>
 <body>
 
@@ -2626,15 +2640,15 @@ function ensureShopQuantityControls(){
   const control=document.createElement('div');
   control.className='jk-quantity-control';
   control.dataset.quantity='1';
-  control.style.cssText='display:flex;align-items:center;justify-content:center;gap:0;flex:0 0 auto;height:38px;border:1px solid #454550;border-radius:12px;background:#24242a;overflow:hidden';
+  control.style.cssText='display:flex;align-items:center;justify-content:center;gap:0;flex:0 0 auto;height:28px;border:1px solid #454550;border-radius:8px;background:#24242a;overflow:hidden';
   const minus=document.createElement('button');
   minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease quantity');
-  minus.style.cssText='width:32px;height:36px;margin:0;padding:0;background:transparent;color:#fff;font-size:20px;font-weight:700;border-radius:0';
+  minus.style.cssText='width:23px;height:26px;margin:0;padding:0;background:transparent;color:#fff;font-size:16px;font-weight:700;border-radius:0';
   const value=document.createElement('span');
-  value.textContent='1';value.style.cssText='display:flex;align-items:center;justify-content:center;min-width:28px;height:36px;color:#fff;font-size:15px;font-weight:700';
+  value.textContent='1';value.style.cssText='display:flex;align-items:center;justify-content:center;min-width:20px;height:26px;color:#fff;font-size:12px;font-weight:700';
   const plus=document.createElement('button');
   plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase quantity');
-  plus.style.cssText='width:32px;height:36px;margin:0;padding:0;background:transparent;color:#fff;font-size:20px;font-weight:700;border-radius:0';
+  plus.style.cssText='width:23px;height:26px;margin:0;padding:0;background:transparent;color:#fff;font-size:16px;font-weight:700;border-radius:0';
   minus.onclick=()=>{const n=Math.max(1,Number(control.dataset.quantity||1)-1);control.dataset.quantity=String(n);value.textContent=String(n);};
   plus.onclick=()=>{const n=Math.min(10,Number(control.dataset.quantity||1)+1);control.dataset.quantity=String(n);value.textContent=String(n);};
   control.append(minus,value,plus);
