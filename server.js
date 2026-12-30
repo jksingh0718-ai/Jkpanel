@@ -1791,10 +1791,10 @@ function phantomTrollDuration(productName) {
   return null;
 }
 
-async function purchasePanelStoreKey({ orderId, userId, productName, supplierProductId }) {
+async function purchasePanelStoreKey({ orderId, userId, productName, supplierProductId, quantity = 1 }) {
   const apiKey = String(process.env.REJA_STORE_API_KEY || "").trim();
   if (!apiKey) throw new Error("PanelStore API key missing in backend environment.");
-  const body = new URLSearchParams({ key: apiKey, action: "order", pid: String(supplierProductId), quantity: "1", custom_notes: String(orderId) });
+  const body = new URLSearchParams({ key: apiKey, action: "order", pid: String(supplierProductId), quantity: String(quantity), custom_notes: String(orderId) });
   const response = await fetch("https://panelstore.shop/api/v1/index.php", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
     body, signal: AbortSignal.timeout(25000)
@@ -1820,7 +1820,7 @@ async function purchasePanelStoreKey({ orderId, userId, productName, supplierPro
   return { keyCount: keys.length, supplierOrderCode: String(result.order_code || "") };
 }
 
-async function purchaseDripWireKey({ orderId, userId, productName, duration, supplierProductId = "150" }) {
+async function purchaseDripWireKey({ orderId, userId, productName, duration, supplierProductId = "150", quantity = 1 }) {
   // Use the separate master key configured in Render; retain the legacy
   // BANTI_MASTER_KEY name for backwards compatibility.
   const apiKey = String(
@@ -1838,7 +1838,7 @@ async function purchaseDripWireKey({ orderId, userId, productName, duration, sup
     action: "buy",
     product_id: String(supplierProductId),
     duration,
-    quantity: "1"
+    quantity: String(quantity)
   });
   const response = await fetch("https://bantibhaiya.to/api/reseller_v1.php", {
     method: "POST",
@@ -2550,6 +2550,10 @@ app.post("/api/orders", async (req, res) => {
   if (!user) return res.status(401).json({ error: "Order banane ke liye pehle login karein." });
 
   const productId = typeof req.body?.product_id === "string" ? req.body.product_id.trim() : "";
+  const quantity = Number(req.body?.quantity ?? 1);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+    return res.status(400).json({ error: "Quantity 1 se 10 ke beech honi chahiye." });
+  }
   if (!productId || productId.length > 100) {
     return res.status(400).json({ error: "Valid product select karein." });
   }
@@ -2576,7 +2580,8 @@ app.post("/api/orders", async (req, res) => {
     if (personalPrice) amount = Number(personalPrice.price);
     else if (defaultPrice) amount = Number(defaultPrice.price);
   }
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+  amount = amount * quantity;
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
     return res.status(400).json({ error: "Is product ki price admin panel mein sahi set karein." });
   }
 
@@ -2653,8 +2658,8 @@ app.post("/api/orders", async (req, res) => {
     }
     try {
       const delivered = isPanelStore
-        ? await purchasePanelStoreKey({ orderId, userId: user.id, productName: product.name, supplierProductId })
-        : await purchaseDripWireKey({ orderId, userId: user.id, productName: product.name, duration, supplierProductId });
+        ? await purchasePanelStoreKey({ orderId, userId: user.id, productName: product.name, supplierProductId, quantity })
+        : await purchaseDripWireKey({ orderId, userId: user.id, productName: product.name, duration, supplierProductId, quantity });
       const [{ data: finalOrder }, { data: deliveredKeys }] = await Promise.all([
         supabase.from("orders")
           .select('id, created_at, "Product_name", "Amount", "Payment_status", "Order status", supplier_status')
