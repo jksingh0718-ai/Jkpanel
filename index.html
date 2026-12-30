@@ -944,20 +944,12 @@ body{background-color:#000!important}
 <h3 class="section-title" id="products">Our Products</h3>
 
 <div style="margin:10px 0 14px"><input id="shopProductSearch" type="search" placeholder="Search" aria-label="Search" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #334155;border-radius:10px;background:#111827;color:#f8fafc;font-size:14px;outline:none"></div>
-<section id="shopDeviceFilters" data-active-filter="ALL" role="group" aria-label="Filter products by device" style="box-sizing:border-box;margin:10px 0 16px;padding:16px 13px 14px;border:1px solid #263b48;border-radius:17px;background:linear-gradient(145deg,#101018 0%,#11121d 55%,#101018 100%);box-shadow:0 0 0 1px #ffffff08,inset 0 0 18px #06b6d410,0 0 15px #06b6d426">
- <div style="display:flex;align-items:center;gap:8px;margin-bottom:15px">
-  <span aria-hidden="true" style="display:inline-flex;width:27px;height:27px;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff;font-size:15px">✦</span>
-  <span style="font-size:15px;font-weight:950;letter-spacing:1.2px;color:#22d3ee;text-shadow:0 0 10px #06b6d477">FILTER</span>
-  <span style="margin-left:auto;font-size:9px;font-weight:800;letter-spacing:1px;color:#64748b">CHOOSE DEVICE</span>
- </div>
- <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#22d3ee;margin:0 0 9px">DEVICE FILTER</div>
- <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
-  <button type="button" data-device-filter="ALL" aria-pressed="true" style="min-width:0;min-height:43px;padding:9px 5px;border-radius:10px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px solid #fb923c;color:#c2410c;font-size:11px;font-weight:950;letter-spacing:.25px;box-shadow:0 0 11px #fb923c30">✦ ALL SYSTEMS</button>
-  <button type="button" data-device-filter="NONROOT" aria-pressed="false" style="min-width:0;min-height:43px;padding:9px 5px;border-radius:10px;background:linear-gradient(145deg,#171923,#111827);border:1.5px solid #f59e0b;color:#fdba74;font-size:11px;font-weight:950;letter-spacing:.25px">NONROOT</button>
-  <button type="button" data-device-filter="ROOT" aria-pressed="false" style="min-width:0;min-height:43px;padding:9px 5px;border-radius:10px;background:linear-gradient(145deg,#171923,#111827);border:1.5px solid #f59e0b;color:#fdba74;font-size:11px;font-weight:950;letter-spacing:.25px">ROOT</button>
-  <button type="button" data-device-filter="IOS" aria-pressed="false" style="min-width:0;min-height:43px;padding:9px 5px;border-radius:10px;background:linear-gradient(145deg,#171923,#111827);border:1.5px solid #f59e0b;color:#fdba74;font-size:11px;font-weight:950;letter-spacing:.25px"> IOS IPHONE</button>
- </div>
-</section>
+<div id="shopDeviceFilters" data-active-filter="ALL" role="group" aria-label="Filter products by device" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 14px">
+ <button type="button" data-device-filter="ALL" aria-pressed="true" style="min-width:0;padding:10px 2px;border-radius:9px;background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #60a5fa;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 10px #2563eb88, inset 0 0 7px #ffffff22">ALL</button>
+ <button type="button" data-device-filter="NONROOT" aria-pressed="false" style="min-width:0;padding:10px 2px;border-radius:9px;background:linear-gradient(145deg,#101827,#111827);border:1px solid #2563eb;color:#93c5fd;font-size:9px;font-weight:900;box-shadow:0 0 7px #2563eb44">NONROOT</button>
+ <button type="button" data-device-filter="ROOT" aria-pressed="false" style="min-width:0;padding:10px 2px;border-radius:9px;background:linear-gradient(145deg,#101827,#111827);border:1px solid #2563eb;color:#93c5fd;font-size:10px;font-weight:900;box-shadow:0 0 7px #2563eb44">ROOT</button>
+ <button type="button" data-device-filter="IOS" aria-pressed="false" style="min-width:0;padding:10px 2px;border-radius:9px;background:linear-gradient(145deg,#101827,#111827);border:1px solid #2563eb;color:#93c5fd;font-size:9px;font-weight:900;box-shadow:0 0 7px #2563eb44">IOS IPHONE</button>
+</div>
 <div id="shopProducts"><p style="color:#94a3b8;font-size:12px;margin-top:10px">Products load ho rahe hain...</p></div>
 
 <div class="box">
@@ -2214,10 +2206,10 @@ function setupShopProductSearch(){
    filters.querySelectorAll('button[data-device-filter]').forEach(item=>{
     const selected=item===button;
     item.setAttribute('aria-pressed',String(selected));
-    item.style.background=selected?'linear-gradient(135deg,#fff7ed,#ffedd5)':'linear-gradient(145deg,#171923,#111827)';
-    item.style.borderColor=selected?'#22d3ee':'#f59e0b';
-    item.style.color=selected?'#c2410c':'#fdba74';
-    item.style.boxShadow=selected?'0 0 13px #22d3ee55,0 0 5px #fb923c44':'0 0 7px #f59e0b18';
+    item.style.background=selected?'linear-gradient(135deg,#0ea5e9,#2563eb)':'linear-gradient(145deg,#101827,#111827)';
+    item.style.borderColor=selected?'#60a5fa':'#2563eb';
+    item.style.color=selected?'#fff':'#93c5fd';
+    item.style.boxShadow=selected?'0 0 13px #3b82f6aa,inset 0 0 7px #ffffff22':'0 0 8px #2563eb55';
     item.style.transform=selected?'translateY(-1px)':'translateY(0)';
     item.style.transition='background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease';
    });
