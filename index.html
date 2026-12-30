@@ -640,7 +640,7 @@ main .box { }
   <a class="action purple" href="https://t.me/+EoW7LdmYO20zZGY9" target="_blank" rel="noopener">✈️ JOIN TELEGRAM CHANNEL</a>
 </div>
 
-<div id="resellerPromo" class="box" style="border:1px solid #f59e0b;background:#211807;margin:12px 0">
+<div id="resellerPromo" class="box" style="display:none;border:1px solid #f59e0b;background:#211807;margin:12px 0">
   <button type="button" onclick="openResellerActivation()" style="display:block;width:100%;padding:14px;background:linear-gradient(90deg,#f59e0b,#facc15);color:#1c1917;font-weight:900;border-radius:10px">MAKE RESELLER ONLY ₹99</button>
   <p style="margin:8px 0 2px;text-align:center;font-weight:800;font-size:clamp(10px,2.8vw,12px);letter-spacing:0;background:linear-gradient(90deg,#fde68a,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap">✨ Become a Reseller &amp; Enjoy Lower Prices on All Keys! ✨</p>
 </div>
@@ -1078,7 +1078,7 @@ function closeKeysPage(){
 let currentResellerActivationPrice=99;
 function updateResellerUI(){
  const promo=document.getElementById('resellerPromo');
- if(promo){promo.style.display=isResellerCustomer?'none':'block';const button=promo.querySelector('button');if(button)button.textContent='MAKE RESELLER ONLY ₹'+currentResellerActivationPrice;}
+ if(promo){const loggedIn=Boolean(localStorage.getItem('jk_customer_access_token'));promo.style.display=loggedIn&&!isResellerCustomer?'block':'none';const button=promo.querySelector('button');if(button)button.textContent='MAKE RESELLER ONLY ₹'+currentResellerActivationPrice;}
  document.querySelectorAll('#shopProducts button').forEach(button=>{
   if(button.textContent==='PURCHASE KEY'||button.textContent==='BUY RESELLER KEY'){
    button.textContent=isResellerCustomer?'BUY RESELLER KEY':'PURCHASE KEY';
@@ -2456,6 +2456,7 @@ function restoreCustomerSession(){
   }
   loadMyAccountSummary().catch(()=>{
     clearCustomerSession();
+    updateResellerUI();
     updateAccountBar('');
   });
 }
