@@ -599,26 +599,28 @@ main .box { }
 </style>
 
 <style id="jk-black-floating-products">
-/* Black page; keep product cards still, animate only their description rows and neon outline */
+/* Black page; product cards stay still while descriptions float and full neon outlines glow */
 html,body{background:#000!important}
 body{background-color:#000!important}
 #shopProducts article{
- animation:jkCardBorderGlow 3.8s ease-in-out infinite!important;
+ animation:jkCardBorderGlow 3.4s ease-in-out infinite!important;
  transform:none!important;
  will-change:box-shadow;
 }
-#shopProducts article:nth-child(2n){animation-delay:-1.9s!important}
+#shopProducts article:nth-child(2n){animation-delay:-1.7s!important}
 #shopProducts article .jk-product-features>div{
+ font-weight:550!important;
  animation:jkDescriptionFloat 3.2s ease-in-out infinite;
 }
 #shopProducts article .jk-product-features>div:nth-child(2n){animation-delay:-1.6s}
+#shopProducts article .jk-product-features>div span{font-weight:550!important}
 @keyframes jkDescriptionFloat{
  0%,100%{transform:translateY(0)}
  50%{transform:translateY(-3px)}
 }
 @keyframes jkCardBorderGlow{
- 0%,100%{box-shadow:0 0 18px #08d9ff2b,0 0 20px #8b35ff25,0 10px 25px #000b}
- 50%{box-shadow:0 0 27px #08d9ff70,0 0 31px #8b35ff60,0 10px 25px #000b}
+ 0%,100%{box-shadow:0 0 19px #08d9ff38,0 0 22px #8b35ff30,0 10px 25px #000b}
+ 50%{box-shadow:0 0 30px #08d9ff88,0 0 35px #8b35ff78,0 10px 25px #000b}
 }
 @media(prefers-reduced-motion:reduce){
  #shopProducts article,#shopProducts article .jk-product-features>div{animation:none!important;will-change:auto}
