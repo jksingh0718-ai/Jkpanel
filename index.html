@@ -372,7 +372,7 @@ footer{background:linear-gradient(90deg,#101b35,#241544);border-top:1px solid #4
 #shopProducts article .jk-product-help-actions{margin:3px 0 5px!important;gap:6px!important}
 #shopProducts article .jk-product-help-actions>button{min-height:36px!important;height:36px!important;padding:4px 6px!important}
 #shopProducts article .jk-product-help-actions{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:7px!important;width:100%!important;margin:7px 0 8px!important}
-#shopProducts article .jk-product-help-actions>button{box-sizing:border-box!important;flex:1 1 0!important;width:50%!important;min-width:0!important;min-height:60px!important;height:60px!important;padding:6px 7px!important;border-radius:10px!important;background:#080b12!important;color:#fff!important;font-size:11px!important;font-weight:800!important;line-height:1.15!important;letter-spacing:.1px!important}
+#shopProducts article .jk-product-help-actions>button{box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;width:50%!important;min-width:0!important;min-height:68px!important;height:68px!important;padding:7px 10px!important;border-radius:10px!important;background:#080b12!important;color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.12!important;letter-spacing:.1px!important}
 #shopProducts article .jk-product-help-actions>button:first-child{border:1.5px solid #19d9ef!important;box-shadow:0 0 8px #19d9ef55!important}
 #shopProducts article .jk-product-help-actions>button:last-child{border:1.5px solid #ef626d!important;box-shadow:0 0 8px #ef626d44!important}
 #shopProducts article .purchase-plans-toggle,
@@ -2148,7 +2148,7 @@ function createProductHelpButtons(products=[]){
  profile.style.cssText='box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;width:calc(50% - 4px);min-height:38px;padding:6px 9px;border-radius:8px;border:1px solid #22d3ee;background:#080b12;color:#fff;box-shadow:0 0 3px #22d3ee;font-size:11px;font-weight:600;letter-spacing:.2px;line-height:1.1;text-align:center';
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('width','15');icon.setAttribute('height','15');icon.setAttribute('aria-hidden','true');icon.style.cssText='width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round';
  const shaft=document.createElementNS('http://www.w3.org/2000/svg','path');shaft.setAttribute('d','M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3');icon.appendChild(shaft);
- const label=document.createElement('span');label.textContent='CHECK\nUPDATE FILE';label.style.cssText='display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.05';profile.style.flexDirection='column';profile.style.gap='2px';profile.append(icon,label);
+ const label=document.createElement('span');label.textContent='CHECK\nUPDATE FILE';label.style.cssText='display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.12;text-align:center;flex:1';profile.style.flexDirection='row';profile.style.gap='10px';profile.append(icon,label);
  profile.onclick=async()=>{
   const originalLabel=label.textContent;
   label.textContent='LOADING LINKS…';
@@ -2181,7 +2181,7 @@ function createProductHelpButtons(products=[]){
  feedback.style.cssText='box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;width:calc(50% - 4px);min-height:38px;padding:6px 9px;border-radius:8px;border:1px solid #f87171;background:#080b12;color:#fff;box-shadow:0 0 3px #f87171;font-size:11px;font-weight:600;letter-spacing:.2px;line-height:1.1;text-align:center';
  const play=document.createElementNS('http://www.w3.org/2000/svg','svg');play.setAttribute('viewBox','0 0 24 24');play.setAttribute('width','15');play.setAttribute('height','15');play.setAttribute('aria-hidden','true');play.style.cssText='width:15px;height:15px;flex:0 0 15px;fill:currentColor';
  const triangle=document.createElementNS('http://www.w3.org/2000/svg','path');triangle.setAttribute('d','M8 5v14l11-7z');play.appendChild(triangle);
- const feedbackLabel=document.createElement('span');feedbackLabel.textContent='CHECK VIDEO/FEEDBACK';feedbackLabel.style.cssText='display:block;overflow-wrap:anywhere';
+ const feedbackLabel=document.createElement('span');feedbackLabel.textContent='CHECK\nVIDEO/FEEDBACK';feedbackLabel.style.cssText='display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.12;text-align:center;flex:1';
  feedback.append(play,feedbackLabel);
  feedback.onclick=()=>window.open('https://t.me/jkallfeedback','_blank','noopener,noreferrer');
  wrap.append(feedback);return wrap;
