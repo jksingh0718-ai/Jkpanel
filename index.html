@@ -2861,5 +2861,56 @@ loadShopProducts();
   window.addEventListener('pageshow', jkResetStuckLayers);
 })();
 </script>
+
+<style id="jk-header-ice-cyan-polish">
+/* Premium fixed header frame: crisp ice-blue/cyan gradient edge */
+header.jk-inline-header{
+  box-sizing:border-box!important;
+  border:1.5px solid transparent!important;
+  background:linear-gradient(110deg,#061426 0%,#0b1530 52%,#10102b 100%) padding-box,
+             linear-gradient(115deg,#22d3ee 0%,#38bdf8 28%,#6366f1 62%,#22d3ee 100%) border-box!important;
+  box-shadow:0 0 0 1px #38bdf822,0 0 13px #22d3ee35,0 7px 22px #0007,inset 0 0 18px #38bdf812!important;
+}
+.jk-inline-header .menu-btn{
+  border-color:#38bdf8!important;
+  background:linear-gradient(145deg,#0b2942,#101b3a)!important;
+  box-shadow:0 0 12px #22d3ee35,inset 0 0 8px #38bdf812!important;
+}
+.jk-inline-header .deposit-btn{
+  background:linear-gradient(115deg,#0ea5e9 0%,#2563eb 55%,#0891b2 100%)!important;
+  border:1px solid #67e8f9!important;
+  box-shadow:0 0 12px #22d3ee55,inset 0 1px 0 #ffffff35!important;
+}
+.jk-inline-header .jk-inline-brand .jk-brand-mark{
+  border:1px solid #22d3ee88!important;
+  box-shadow:0 0 13px #22d3ee55,inset 0 0 10px #6366f144!important;
+}
+@media(max-width:380px){
+  header.jk-inline-header{gap:6px!important;padding:8px 5px 10px!important}
+  .jk-inline-header .jk-inline-brand{gap:4px!important}
+}
+</style>
+<style id="jk-telegram-ice-blue-cyan">
+/* Join Telegram: bright ice-blue to cyan glass gradient */
+.action.purple[href*="t.me/+EoW7LdmYO20zZGY9"]{
+  box-sizing:border-box!important;
+  background:linear-gradient(112deg,#075985 0%,#0284c7 30%,#06b6d4 66%,#0891b2 100%)!important;
+  color:#f0fdff!important;
+  border:1.5px solid #a5f3fc!important;
+  border-radius:16px!important;
+  box-shadow:0 0 10px #22d3ee55,0 0 20px #0ea5e933,inset 0 1px 0 #ffffff55!important;
+  text-shadow:0 1px 5px #082f49aa!important;
+  font-weight:850!important;
+  letter-spacing:.1px!important;
+  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+.action.purple[href*="t.me/+EoW7LdmYO20zZGY9"]:active{
+  filter:brightness(1.12)!important;
+  transform:translateY(1px)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .action.purple[href*="t.me/+EoW7LdmYO20zZGY9"]{transition:none!important}
+}
+</style>
 </body>
 </html>
