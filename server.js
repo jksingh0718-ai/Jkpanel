@@ -2523,25 +2523,53 @@ app.get("/api/check-update-links", async (req, res) => {
   res.json({ links });
 });
 
+// Short in-process cache for the public catalogue. Never cache customer-specific prices.
+let publicProductsCache = { data: null, expiresAt: 0 };
+let publicProductsRequest = null;
+
 app.get("/api/products", async (req, res) => {
   if (!supabase) return res.status(503).json({ error: "Database is not configured" });
-  const { data, error } = await supabase.from("products")
-    .select("id, name, price, image_url, video_url, download_url, description, created_at, display_order, maintenance").eq("published", true).order("display_order", { ascending: true }).order("created_at", { ascending: false });
-  if (error) { console.error("Public products load failed:", error.message); return res.status(500).json({ error: "Products load nahi ho sake." }); }
-  const user = await getAuthenticatedUser(req);
-  let products = data || [];
-  let isReseller = false;
-  if (user) {
-    const { data: reseller } = await supabase.from("reseller_accounts").select("user_id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
-    isReseller = Boolean(reseller);
-    if (reseller) {
-      const { data: prices } = await supabase.from("reseller_prices").select("product_id, price, reseller_user_id").or("reseller_user_id.is.null,reseller_user_id.eq."+user.id);
-      const defaults = new Map(), personal = new Map();
-      (prices || []).forEach(p => { if (p.reseller_user_id === null) defaults.set(p.product_id, Number(p.price)); else if (p.reseller_user_id === user.id) personal.set(p.product_id, Number(p.price)); });
-      products = products.map(p => personal.has(p.id) ? { ...p, price: personal.get(p.id) } : defaults.has(p.id) ? { ...p, price: defaults.get(p.id) } : p);
+  try {
+    // Start catalogue retrieval and optional token validation together instead of serially.
+    const token = /^Bearer\\s+(.+)$/i.exec(req.headers.authorization || "");
+    const userPromise = token ? getAuthenticatedUser(req) : Promise.resolve(null);
+    let publicProducts = publicProductsCache.data;
+    if (!publicProducts || Date.now() >= publicProductsCache.expiresAt) {
+      if (!publicProductsRequest) {
+        publicProductsRequest = supabase.from("products")
+          .select("id, name, price, image_url, video_url, download_url, description, created_at, display_order, maintenance")
+          .eq("published", true).order("display_order", { ascending: true }).order("created_at", { ascending: false })
+          .then(({ data, error }) => {
+            if (error) throw error;
+            publicProductsCache = { data: data || [], expiresAt: Date.now() + 30000 };
+            return publicProductsCache.data;
+          }).finally(() => { publicProductsRequest = null; });
+      }
+      publicProducts = await publicProductsRequest;
     }
+    const user = await userPromise;
+    let products = publicProducts;
+    let isReseller = false;
+    if (user) {
+      const { data: reseller, error: resellerError } = await supabase.from("reseller_accounts")
+        .select("user_id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
+      if (resellerError) console.error("Reseller status lookup failed:", resellerError.message);
+      isReseller = Boolean(reseller);
+      if (reseller) {
+        const { data: prices, error: pricesError } = await supabase.from("reseller_prices")
+          .select("product_id, price, reseller_user_id").or("reseller_user_id.is.null,reseller_user_id.eq."+user.id);
+        if (pricesError) console.error("Reseller price lookup failed:", pricesError.message);
+        const defaults = new Map(), personal = new Map();
+        (prices || []).forEach(p => { if (p.reseller_user_id === null) defaults.set(p.product_id, Number(p.price)); else if (p.reseller_user_id === user.id) personal.set(p.product_id, Number(p.price)); });
+        products = publicProducts.map(p => personal.has(p.id) ? { ...p, price: personal.get(p.id) } : defaults.has(p.id) ? { ...p, price: defaults.get(p.id) } : p);
+      }
+    }
+    res.set("Cache-Control", "no-store");
+    res.json({ products, isReseller });
+  } catch (error) {
+    console.error("Public products load failed:", error.message);
+    res.status(500).json({ error: "Products load nahi ho sake." });
   }
-  res.json({ products, isReseller });
 });
 
 app.post("/api/orders", async (req, res) => {
