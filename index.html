@@ -2320,7 +2320,7 @@ function renderShopProductsData(data,root,loadVersion){
   customProductGroups.forEach(group=>{
    const card=document.createElement('article');
    card.className='shop-product-card';
-   const isSilentMaintenanceCard=/^silent\s+cheats?\b/i.test(group.name)&&/\bproxy\b/i.test(group.name);
+   const isSilentMaintenanceCard=group.plans.some(x=>x.product.maintenance===true)||(/^silent\s+cheats?\b/i.test(group.name)&&/\bproxy\b/i.test(group.name));
    card.dataset.createdAt=String(group.createdAt);
    card.dataset.displayOrder=String(isSilentMaintenanceCard?999999:(group.displayOrder||100));
    card.style.cssText='display:block;margin-top:12px;padding:14px;background:linear-gradient(160deg,#111827,#0b1220);border:1px solid #334155;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px #0003';
@@ -2348,12 +2348,12 @@ function renderShopProductsData(data,root,loadVersion){
     img.style.cssText='display:block;width:100%;height:clamp(200px,58vw,340px);object-fit:contain;background:#030712';
     img.onerror=()=>{img.style.display='none';};media.appendChild(img);card.appendChild(media);maintenanceMedia=media;
    }
-   if(isSilentMaintenanceCard&&maintenanceMedia){
+   if(isSilentMaintenanceCard){
     const overlay=document.createElement('div');overlay.setAttribute('role','status');
     overlay.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px;background:rgba(3,7,18,.78);z-index:5;pointer-events:none;text-align:center';
     const banner=document.createElement('div');banner.textContent='🛠 UNDER MAINTENANCE';banner.style.cssText='width:100%;max-width:500px;box-sizing:border-box;padding:15px 8px 8px;border:3px solid #f59e0b;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(15,15,20,.94);color:#fff;font-size:clamp(17px,4.5vw,25px);font-weight:900;letter-spacing:1px;box-shadow:0 0 18px #f59e0b66';
     const sub=document.createElement('strong');sub.textContent='TEMPORARILY UNAVAILABLE';sub.style.cssText='box-sizing:border-box;width:100%;max-width:500px;padding:0 8px 15px;border:3px solid #f59e0b;border-top:0;border-radius:0 0 18px 18px;background:rgba(15,15,20,.94);color:#f8fafc;font-size:clamp(12px,3.2vw,16px);font-weight:900;text-align:center';
-    overlay.append(banner,sub);maintenanceMedia.appendChild(overlay);
+    overlay.append(banner,sub);if(maintenanceMedia)maintenanceMedia.appendChild(overlay);else{overlay.style.cssText='position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px;margin:8px 0;background:rgba(3,7,18,.92);border:1px solid #f59e0b;border-radius:12px;text-align:center';card.appendChild(overlay);}
    }
    const title=document.createElement('h4');title.textContent=group.name;title.style.cssText='font-size:20px;color:#f8fafc;margin:4px 0 8px;overflow-wrap:anywhere';
    const desc=document.createElement('p');desc.textContent='Apni duration select karein.';desc.style.cssText='font-size:12px;color:#94a3b8;line-height:1.6;margin-bottom:12px';
