@@ -603,9 +603,26 @@ main .box { }
 html,body{background:#000!important}
 body{background-color:#000!important}
 #shopProducts article{
+ position:relative!important;
+ isolation:isolate!important;
  animation:jkCardBorderGlow 3.4s ease-in-out infinite!important;
  transform:none!important;
  will-change:box-shadow;
+}
+#shopProducts article::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ padding:2px;
+ border-radius:inherit;
+ pointer-events:none;
+ z-index:3;
+ background:linear-gradient(180deg,#00e5ff 0%,#00e5ff22 18%,#a855f7 48%,#a855f722 72%,#00e5ff 100%);
+ background-size:100% 300%;
+ animation:jkBorderShine 2.8s linear infinite;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;
+ mask-composite:exclude;
 }
 #shopProducts article:nth-child(2n){animation-delay:-1.7s!important}
 #shopProducts article .jk-product-features>div{
@@ -622,8 +639,12 @@ body{background-color:#000!important}
  0%,100%{box-shadow:0 0 19px #08d9ff38,0 0 22px #8b35ff30,0 10px 25px #000b}
  50%{box-shadow:0 0 30px #08d9ff88,0 0 35px #8b35ff78,0 10px 25px #000b}
 }
+@keyframes jkBorderShine{
+ 0%{background-position:0 100%}
+ 100%{background-position:0 0}
+}
 @media(prefers-reduced-motion:reduce){
- #shopProducts article,#shopProducts article .jk-product-features>div{animation:none!important;will-change:auto}
+ #shopProducts article,#shopProducts article::after,#shopProducts article .jk-product-features>div{animation:none!important;will-change:auto}
 }
 </style>
 
