@@ -939,6 +939,12 @@ body{background-color:#000!important}
 <h3 class="section-title" id="products">Our Products</h3>
 
 <div style="margin:10px 0 14px"><input id="shopProductSearch" type="search" placeholder="Search" aria-label="Search" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #334155;border-radius:10px;background:#111827;color:#f8fafc;font-size:14px;outline:none"></div>
+<div id="shopDeviceFilters" data-active-filter="ALL" role="group" aria-label="Filter products by device" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:-4px 0 12px">
+ <button type="button" data-device-filter="ALL" aria-pressed="true" style="min-width:0;padding:10px 3px;border-radius:9px;background:linear-gradient(135deg,#164e63,#1d4ed8);border:1px solid #38bdf8;color:#fff;font-size:10px;font-weight:900">ALL</button>
+ <button type="button" data-device-filter="NONROOT" aria-pressed="false" style="min-width:0;padding:10px 3px;border-radius:9px;background:#111827;border:1px solid #334155;color:#cbd5e1;font-size:10px;font-weight:900">NONROOT</button>
+ <button type="button" data-device-filter="ROOT" aria-pressed="false" style="min-width:0;padding:10px 3px;border-radius:9px;background:#111827;border:1px solid #334155;color:#cbd5e1;font-size:10px;font-weight:900">ROOT</button>
+ <button type="button" data-device-filter="IOS" aria-pressed="false" style="min-width:0;padding:10px 3px;border-radius:9px;background:#111827;border:1px solid #334155;color:#cbd5e1;font-size:10px;font-weight:900">IOS (IPHONE)</button>
+</div>
 <div id="shopProducts"><p style="color:#94a3b8;font-size:12px;margin-top:10px">Products load ho rahe hain...</p></div>
 
 <div class="box">
@@ -2078,6 +2084,11 @@ function decorateShopProductCard(card,name,productList=[]){
  const rawDescriptions=(Array.isArray(productList)?productList:[]).map(p=>String(p?.description||''));
  const badgeMatch=rawDescriptions.map(v=>v.match(/^\[\[JK_BADGE:([^\]]*)\]\]\s*/i)).find(Boolean);
  const badgeLabel=badgeMatch?badgeMatch[1].trim():'NON ROOT';
+ const deviceText=[title,badgeLabel,...(Array.isArray(productList)?productList.flatMap(p=>[p?.name,p?.device_type,p?.deviceType,p?.platform,p?.category,p?.description]):[])].filter(Boolean).join(' ').toUpperCase();
+ if(/\bIOS\b|IPHONE|APPLE\s*DEVICE/.test(deviceText))card.dataset.deviceFilter='IOS';
+ else if(/NON\s*[-_]?\s*ROOT|NONROOT/.test(deviceText))card.dataset.deviceFilter='NONROOT';
+ else if(/\bROOT\b/.test(deviceText))card.dataset.deviceFilter='ROOT';
+ else card.dataset.deviceFilter='NONROOT';
  addTag('FREE FIRE','linear-gradient(135deg,#075985,#1d4ed8)','#38bdf8');
  if(badgeLabel)addTag(badgeLabel,'linear-gradient(135deg,#047857,#16a34a)','#86efac');
  card.appendChild(tags);
@@ -2147,14 +2158,18 @@ function shopDurationRank(value){
 function setupShopProductSearch(){
  const input=document.getElementById('shopProductSearch');
  const root=document.getElementById('shopProducts');
+ const filters=document.getElementById('shopDeviceFilters');
  if(!input||!root||input.dataset.bound==='1')return;
  input.dataset.bound='1';
- input.addEventListener('input',()=>{
+ const apply=()=>{
   const query=input.value.trim().toLocaleLowerCase();
+  const active=filters?.dataset.activeFilter||'ALL';
   const cards=Array.from(root.children).filter(card=>!card.hasAttribute('data-search-empty'));
   const ranked=cards.map((card,index)=>{
    const text=(card.textContent||'').toLocaleLowerCase();
-   const show=!query||text.includes(query);
+   const matchesText=!query||text.includes(query);
+   const matchesDevice=active==='ALL'||card.dataset.deviceFilter===active;
+   const show=matchesText&&matchesDevice;
    card.hidden=!show;
    return {card,index,show,starts:query&&text.startsWith(query)};
   });
@@ -2170,11 +2185,30 @@ function setupShopProductSearch(){
   ranked.forEach(item=>root.appendChild(item.card));
   let empty=root.querySelector('[data-search-empty]');
   const visible=ranked.filter(item=>item.show).length;
-  if(query&&visible===0){
-   if(!empty){empty=document.createElement('p');empty.dataset.searchEmpty='1';empty.style.cssText='color:#94a3b8;font-size:12px;margin-top:12px';empty.textContent='No products found.';root.appendChild(empty);}
+  if((query||active!=='ALL')&&visible===0){
+   if(!empty){empty=document.createElement('p');empty.dataset.searchEmpty='1';empty.style.cssText='color:#94a3b8;font-size:12px;margin-top:12px;text-align:center';root.appendChild(empty);}
+   empty.textContent='Is filter mein koi product nahi mila.';
    empty.hidden=false;
   }else if(empty){empty.hidden=true;}
- });
+ };
+ input.addEventListener('input',apply);
+ if(filters&&!filters.dataset.bound){
+  filters.dataset.bound='1';
+  filters.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-device-filter]');
+   if(!button)return;
+   filters.dataset.activeFilter=button.dataset.deviceFilter;
+   filters.querySelectorAll('button[data-device-filter]').forEach(item=>{
+    const selected=item===button;
+    item.setAttribute('aria-pressed',String(selected));
+    item.style.background=selected?'linear-gradient(135deg,#164e63,#1d4ed8)':'#111827';
+    item.style.borderColor=selected?'#38bdf8':'#334155';
+    item.style.color=selected?'#fff':'#cbd5e1';
+   });
+   apply();
+  });
+ }
+ input.dispatchEvent(new Event('input'));
 }
 
 function createProductHelpButtons(products=[]){
@@ -2530,7 +2564,7 @@ function renderShopProductsData(data,root,loadVersion){
    decorateShopProductCard(card,group.name,group.plans.map(x=>x.product));root.appendChild(card);
   });
    Array.from(root.children).filter(card=>!card.hasAttribute('data-search-empty')).sort((a,b)=>Number(a.dataset.displayOrder||100)-Number(b.dataset.displayOrder||100)||Number(b.dataset.createdAt||0)-Number(a.dataset.createdAt||0)).forEach(card=>root.appendChild(card));
-  if(document.getElementById('shopProductSearch')?.value.trim())document.getElementById('shopProductSearch').dispatchEvent(new Event('input'));
+  document.getElementById('shopProductSearch')?.dispatchEvent(new Event('input'));
 
 }
 
