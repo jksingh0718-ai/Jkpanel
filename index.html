@@ -597,6 +597,25 @@ main .box { }
 .jk-keys-empty p{color:#b8accb!important}
 
 </style>
+
+<style id="jk-black-floating-products">
+/* Deep black page background with gently floating, glowing product cards */
+html,body{background:#000!important}
+body{background-color:#000!important}
+#shopProducts article{
+ animation:jkProductFloatGlow 4.2s ease-in-out infinite;
+ will-change:transform,box-shadow;
+}
+#shopProducts article:nth-child(2n){animation-delay:-2.1s}
+@keyframes jkProductFloatGlow{
+ 0%,100%{transform:translateY(0);box-shadow:0 0 16px #08d9ff24,0 0 18px #8b35ff1c,0 10px 25px #000b}
+ 50%{transform:translateY(-5px);box-shadow:0 0 23px #08d9ff55,0 0 27px #8b35ff3d,0 14px 30px #000c}
+}
+@media(prefers-reduced-motion:reduce){
+ #shopProducts article{animation:none!important;will-change:auto}
+}
+</style>
+
 </head>
 <body>
 
