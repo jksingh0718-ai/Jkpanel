@@ -1152,6 +1152,10 @@ async function loadProducts(){
     document.getElementById("productForm").scrollIntoView({behavior:"smooth",block:"center"});
    };
    const visibility=document.createElement("button");visibility.style.cssText="background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;border:0;border-radius:9px;margin:4px 0 0";visibility.textContent=items.some(p=>p.published)?"Hide from Shop":"Show in Shop";
+   const maintenance=document.createElement("button");maintenance.type="button";
+   const setMaintenanceLabel=()=>{const active=items.some(p=>p.maintenance===true);maintenance.textContent=active?"🟢 Turn Maintenance OFF":"🛠 Set Maintenance ON";maintenance.style.cssText="background:"+(active?"linear-gradient(135deg,#059669,#0f766e)":"linear-gradient(135deg,#d97706,#b45309)")+";color:#fff;border:0;border-radius:9px;margin:4px 6px 0 0;padding:9px 12px;font-size:11px"};
+   setMaintenanceLabel();
+   maintenance.onclick=async()=>{const next=!items.some(p=>p.maintenance===true);maintenance.disabled=true;try{for(const p of items){await api("/api/admin/products/"+encodeURIComponent(p.id),{method:"PATCH",body:JSON.stringify({maintenance:next})});p.maintenance=next;}document.getElementById("productMessage").textContent=base+(next?" is now under maintenance.":" maintenance turned off.");await loadProducts();await loadShopProducts();}catch(e){document.getElementById("productMessage").textContent="Maintenance update nahi hua: "+e.message;}finally{maintenance.disabled=false;setMaintenanceLabel();}};
    const linksBox=document.createElement("div");linksBox.style.cssText="margin-top:12px;padding:10px;border:1px solid #155e75;border-radius:10px;background:#071923";
    const linksTitle=document.createElement("strong");linksTitle.textContent="Per-product Check Update File links";linksTitle.style.cssText="display:block;margin-bottom:8px;color:#67e8f9";linksBox.appendChild(linksTitle);
    const line=document.createElement("div");line.style.cssText="display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 0;border-top:1px solid #263247";
@@ -1191,7 +1195,7 @@ async function loadProducts(){
     finally{positionSelect.disabled=false;}
    };
    positionWrap.appendChild(positionSelect);
-   titleRow.append(title);card.append(titleRow,positionWrap,edit,visibility,activity,options,description,media,linksBox);root.appendChild(card);
+   titleRow.append(title);card.append(titleRow,positionWrap,edit,maintenance,visibility,activity,options,description,media,linksBox);root.appendChild(card);
   });
  }catch(e){document.getElementById("productMessage").textContent=e.message;}
 }
@@ -2522,7 +2526,7 @@ app.get("/api/check-update-links", async (req, res) => {
 app.get("/api/products", async (req, res) => {
   if (!supabase) return res.status(503).json({ error: "Database is not configured" });
   const { data, error } = await supabase.from("products")
-    .select("id, name, price, image_url, video_url, download_url, description, created_at, display_order").eq("published", true).order("display_order", { ascending: true }).order("created_at", { ascending: false });
+    .select("id, name, price, image_url, video_url, download_url, description, created_at, display_order, maintenance").eq("published", true).order("display_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) { console.error("Public products load failed:", error.message); return res.status(500).json({ error: "Products load nahi ho sake." }); }
   const user = await getAuthenticatedUser(req);
   let products = data || [];
@@ -2551,12 +2555,13 @@ app.post("/api/orders", async (req, res) => {
   }
 
   const { data: product, error: productError } = await supabase.from("products")
-    .select("id, name, price, supplier_product_id, supplier_duration").eq("id", productId).eq("published", true).maybeSingle();
+    .select("id, name, price, supplier_product_id, supplier_duration, maintenance").eq("id", productId).eq("published", true).maybeSingle();
   if (productError) {
     console.error("Order product lookup failed:", productError.message);
     return res.status(500).json({ error: "Product verify nahi ho saka." });
   }
   if (!product) return res.status(404).json({ error: "Product available nahi hai. Page refresh karein." });
+  if (product.maintenance) return res.status(409).json({ error: "🛠 Ye product abhi maintenance par hai. Thodi der baad try karein." });
 
   let amount = Number(product.price);
   const { data: resellerAccount, error: resellerAccountError } = await supabase.from("reseller_accounts")
@@ -2743,7 +2748,7 @@ app.get("/api/admin/reja-services", isAdmin, async (req, res) => {
 app.get("/api/admin/products", isAdmin, async (req, res) => {
   if (!supabase) return res.status(503).json({ error: "Database is not configured" });
   const { data, error } = await supabase.from("products")
-    .select("id, name, price, image_url, video_url, download_url, published, description, created_at, updated_at, display_order, supplier_product_id, supplier_duration")
+    .select("id, name, price, image_url, video_url, download_url, published, maintenance, description, created_at, updated_at, display_order, supplier_product_id, supplier_duration")
     .order("display_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) {
     console.error("Admin products load failed:", error.message);
@@ -2962,6 +2967,10 @@ app.patch("/api/admin/products/:id", isAdmin, async (req, res) => {
     if (typeof req.body.published !== "boolean") return res.status(400).json({ error: "Invalid published value." });
     updates.published = req.body.published;
   }
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, "maintenance")) {
+    if (typeof req.body.maintenance !== "boolean") return res.status(400).json({ error: "Invalid maintenance value." });
+    updates.maintenance = req.body.maintenance;
+  }
   if (Object.prototype.hasOwnProperty.call(req.body || {}, "supplier_product_id")) {
     const pid = String(req.body.supplier_product_id || "").trim();
     if (pid && !/^(?:\d{1,20}|PS:\d{1,20})$/i.test(pid)) return res.status(400).json({ error: "Banti PID number mein ya PanelStore PID PS:107 format mein enter karein." });
@@ -2975,7 +2984,7 @@ app.patch("/api/admin/products/:id", isAdmin, async (req, res) => {
   if (!Object.keys(updates).length) return res.status(400).json({ error: "Koi product change nahi mila." });
   updates.updated_at = new Date().toISOString();
   const { data, error } = await supabase.from("products").update(updates)
-    .eq("id", req.params.id).select("id, name, price, image_url, video_url, published, description, supplier_product_id, supplier_duration").maybeSingle();
+    .eq("id", req.params.id).select("id, name, price, image_url, video_url, published, maintenance, description, supplier_product_id, supplier_duration").maybeSingle();
   if (error) {
     console.error("Product update failed:", error.message);
     return res.status(500).json({ error: "Product update nahi ho saka." });
