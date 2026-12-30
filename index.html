@@ -598,6 +598,70 @@ main .box { }
 .jk-keys-empty h3{color:#f5efff!important}
 .jk-keys-empty p{color:#b8accb!important}
 
+
+/* Match compact reference product cards consistently, including maintenance cards. */
+#shopProducts article{
+ padding:10px!important;
+ margin-top:10px!important;
+ border-radius:15px!important;
+}
+#shopProducts article .product-video-thumb{
+ width:100%!important;
+ margin:0 0 9px!important;
+ aspect-ratio:16/9!important;
+ max-height:none!important;
+}
+#shopProducts article .product-video-thumb img,
+#shopProducts article>img,
+#shopProducts article video{
+ display:block!important;
+ width:100%!important;
+ height:auto!important;
+ aspect-ratio:16/9!important;
+ max-height:185px!important;
+ object-fit:cover!important;
+}
+#shopProducts article h4{
+ font-size:18px!important;
+ line-height:1.2!important;
+ margin:4px 0 7px!important;
+}
+#shopProducts article .jk-product-features{
+ gap:5px!important;
+ margin:6px 0 0!important;
+}
+#shopProducts article .jk-product-features>div{
+ min-height:36px!important;
+ padding:6px 9px!important;
+ gap:8px!important;
+ border-left-width:4px!important;
+ border-radius:10px!important;
+ font-size:11px!important;
+ line-height:1.2!important;
+ font-weight:550!important;
+}
+#shopProducts article .jk-product-features>div>span:first-child{
+ font-size:16px!important;
+}
+#shopProducts article .jk-product-help-actions{
+ margin:5px 0 7px!important;
+ gap:7px!important;
+}
+#shopProducts article .jk-product-help-actions>button{
+ min-height:36px!important;
+ height:36px!important;
+ font-size:10px!important;
+ padding:4px 6px!important;
+}
+#shopProducts article .purchase-plans-toggle,
+#shopProducts article>button[aria-expanded="false"],
+#shopProducts article>button[aria-expanded="true"]{
+ min-height:34px!important;
+ padding:8px 10px!important;
+ font-size:12px!important;
+ border-radius:12px!important;
+}
+
 </style>
 
 <style id="jk-black-floating-products">
@@ -1947,7 +2011,7 @@ function decorateShopProductCard(card,name,productList=[]){
   features.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:10px 0 5px;overflow:hidden;transition:max-height .38s ease';
   description.split(/\r?\n|[•;]+/).map(x=>x.trim()).filter(Boolean).slice(0,12).forEach(line=>{
    const item=document.createElement('div');item.style.cssText='display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #202b3c;border-left:4px solid #22d3ee;border-radius:12px;background:linear-gradient(100deg,#0b1422,#10131f);color:#e2e8f0;font-size:13px;font-weight:750;line-height:1.4';
-   const tick=document.createElement('span');tick.textContent='✓';tick.style.cssText='flex:0 0 auto;color:#22d3ee;font-size:17px;font-weight:900;line-height:1';
+   const tick=document.createElement('span');tick.textContent='⚡';tick.style.cssText='flex:0 0 auto;color:#22d3ee;font-size:17px;font-weight:900;line-height:1';
    const text=document.createElement('span');text.textContent=line;item.append(tick,text);features.appendChild(item);
   });
   const titleNode=card.querySelector('h4');
