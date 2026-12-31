@@ -2090,11 +2090,15 @@ function decorateShopProductCard(card,name,productList=[]){
  const rawDescriptions=(Array.isArray(productList)?productList:[]).map(p=>String(p?.description||''));
  const badgeMatch=rawDescriptions.map(v=>v.match(/^\[\[JK_BADGE:([^\]]*)\]\]\s*/i)).find(Boolean);
  const badgeLabel=badgeMatch?badgeMatch[1].trim():'NON ROOT';
- const deviceText=[title,badgeLabel,...(Array.isArray(productList)?productList.flatMap(p=>[p?.name,p?.device_type,p?.deviceType,p?.platform,p?.category,p?.description]):[])].filter(Boolean).join(' ').toUpperCase();
- if(/\bIOS\b|IPHONE|APPLE\s*DEVICE/.test(deviceText))card.dataset.deviceFilter='IOS';
- else if(/NON\s*[-_]?\s*ROOT|NONROOT/.test(deviceText))card.dataset.deviceFilter='NONROOT';
- else if(/\bROOT\b/.test(deviceText))card.dataset.deviceFilter='ROOT';
- else card.dataset.deviceFilter='NONROOT';
+ const deviceText=[title,badgeLabel,...(Array.isArray(productList)?productList.flatMap(p=>[p?.name,p?.device_type,p?.deviceType,p?.platform,p?.category]):[])].filter(Boolean).join(' ').toUpperCase();
+ const deviceFilters=[];
+ if(/(?:^|[^A-Z0-9])IOS(?:$|[^A-Z0-9])|IPHONE|APPLE\s*DEVICE/.test(deviceText))deviceFilters.push('IOS');
+ if(/NON\s*[-_]?\s*ROOT|NONROOT/.test(deviceText))deviceFilters.push('NONROOT');
+ if(/(?:^|[^A-Z0-9])ROOT(?:$|[^A-Z0-9])/.test(deviceText)&&!deviceFilters.includes('NONROOT'))deviceFilters.push('ROOT');
+ if(!deviceFilters.length)deviceFilters.push('NONROOT');
+ card.dataset.deviceFilters=deviceFilters.join(',');
+ card.dataset.deviceSpecificity=String(deviceFilters.length);
+ card.dataset.deviceFilter=deviceFilters[0];
  addTag('FREE FIRE','linear-gradient(135deg,#075985,#1d4ed8)','#38bdf8');
  if(badgeLabel)addTag(badgeLabel,'linear-gradient(135deg,#047857,#16a34a)','#86efac');
  card.appendChild(tags);
@@ -2174,12 +2178,14 @@ function setupShopProductSearch(){
   const ranked=cards.map((card,index)=>{
    const text=(card.textContent||'').toLocaleLowerCase();
    const matchesText=!query||text.includes(query);
-   const matchesDevice=active==='ALL'||card.dataset.deviceFilter===active;
+   const deviceFilters=String(card.dataset.deviceFilters||card.dataset.deviceFilter||'NONROOT').split(',');
+   const matchesDevice=active==='ALL'||deviceFilters.includes(active);
    const show=matchesText&&matchesDevice;
    card.hidden=!show;
-   return {card,index,show,starts:query&&text.startsWith(query)};
+   return {card,index,show,starts:query&&text.startsWith(query),specificity:Number(card.dataset.deviceSpecificity||deviceFilters.length||1)};
   });
   ranked.sort((a,b)=>{
+   if(active!=='ALL'&&a.show&&b.show&&a.specificity!==b.specificity)return a.specificity-b.specificity;
    if(query&&a.show!==b.show)return a.show?-1:1;
    if(query&&a.starts!==b.starts)return a.starts?-1:1;
    const da=Number(a.card.dataset.displayOrder||100),db=Number(b.card.dataset.displayOrder||100);
