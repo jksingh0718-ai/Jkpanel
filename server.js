@@ -732,7 +732,6 @@ small{font-size:11px;line-height:1.35}
   <small>MP4, WebM ya MOV • maximum 100 MB</small>
   <p id="videoUploadStatus" role="status"></p>
   <label style="display:block;margin:10px 0"><input id="productPublished" type="checkbox" checked> Show on shop</label>
-  <label style="display:block;margin:10px 0;padding:10px;border:1px solid #8b7355;border-radius:9px;background:#24211f;color:#e7ddd0"><input id="productSoldOut" type="checkbox"> Mark product as SOLD OUT (BUY buttons disable honge)</label>
   <button type="submit" id="productSave">Add Product</button>
   <button type="button" id="productCancel" style="background:#475569;color:white">Clear</button>
  </form>
@@ -1130,7 +1129,6 @@ async function loadProducts(){
     const badgeLabel=badgeEnd>=0?savedDescription.slice(badgePrefix.length,badgeEnd):"NON ROOT";
     document.getElementById("productBadge").value=badgeLabel;
     document.getElementById("productDescription").value=(badgeEnd>=0?savedDescription.slice(badgeEnd+2):savedDescription).replace(/\[\[JK_SOLD_OUT\]\]/gi,"").trim();
-    document.getElementById("productSoldOut").checked=items.some(p=>/\[\[JK_SOLD_OUT\]\]/i.test(String(p.description||"")));
     document.getElementById("productImage").value=items.find(p=>p.image_url)?.image_url||"";
     document.getElementById("productVideoUrl").value=items.find(p=>p.video_url)?.video_url||"";
     document.getElementById("productVideoFile").value="";
@@ -1154,10 +1152,9 @@ async function loadProducts(){
     document.getElementById("productForm").scrollIntoView({behavior:"smooth",block:"center"});
    };
    const visibility=document.createElement("button");visibility.style.cssText="background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;border:0;border-radius:9px;margin:4px 0 0";visibility.textContent=items.some(p=>p.published)?"Hide from Shop":"Show in Shop";
-   const soldOut=document.createElement("button");soldOut.type="button";
-   const setSoldOutLabel=()=>{const active=items.some(p=>/\[\[JK_SOLD_OUT\]\]/i.test(String(p.description||"")));soldOut.textContent=active?"✓ Remove SOLD OUT":"Mark SOLD OUT";soldOut.style.cssText="background:linear-gradient(135deg,#57534e,#292524);color:#e7ddd0;border:1px solid #a8a29e;border-radius:9px;margin:4px 6px 0 0;padding:9px 12px;font-size:11px"};
-   setSoldOutLabel();
-   soldOut.onclick=async()=>{const next=!items.some(p=>/\[\[JK_SOLD_OUT\]\]/i.test(String(p.description||"")));soldOut.disabled=true;try{for(const p of items){let description=String(p.description||"").replace(/\s*\[\[JK_SOLD_OUT\]\]/gi,"").trim();if(next)description=(description?description+"\\n":"")+"[[JK_SOLD_OUT]]";await api("/api/admin/products/"+encodeURIComponent(p.id),{method:"PATCH",body:JSON.stringify({description})});p.description=description;}await loadProducts();await loadShopProducts();}catch(e){document.getElementById("productMessage").textContent="Sold Out update nahi hua: "+e.message;}finally{soldOut.disabled=false;setSoldOutLabel();}};
+   const durationSoldOut=document.createElement("div");durationSoldOut.style.cssText="display:grid;gap:7px;margin:10px 0;padding:10px;border:1px solid #334155;border-radius:10px;background:#0b1220";
+   const soldOutHeading=document.createElement("strong");soldOutHeading.textContent="Per-duration availability";soldOutHeading.style.cssText="font-size:12px;color:#cbd5e1";durationSoldOut.appendChild(soldOutHeading);
+   items.forEach(p=>{const line=document.createElement("div");line.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #263247";const label=document.createElement("span");label.textContent=productNameInfo(p.name).duration+" · ₹"+Number(p.price).toFixed(2);label.style.cssText="font-size:12px;color:#e2e8f0";const toggle=document.createElement("button");toggle.type="button";const marked=/\[\[JK_SOLD_OUT\]\]/i.test(String(p.description||""));toggle.textContent=marked?"Remove SOLD OUT":"Mark SOLD OUT";toggle.style.cssText="background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:7px 10px;font-size:11px";toggle.onclick=async()=>{toggle.disabled=true;try{const current=String(p.description||"");const nextMarked=!/\[\[JK_SOLD_OUT\]\]/i.test(current);const description=current.replace(/\s*\[\[JK_SOLD_OUT\]\]/gi,"").trim()+(nextMarked?"\\n[[JK_SOLD_OUT]]":"");await api("/api/admin/products/"+encodeURIComponent(p.id),{method:"PATCH",body:JSON.stringify({description})});p.description=description;toggle.textContent=nextMarked?"Remove SOLD OUT":"Mark SOLD OUT";await loadShopProducts();}catch(e){document.getElementById("productMessage").textContent="Duration status update nahi hua: "+e.message;}finally{toggle.disabled=false;}};line.append(label,toggle);durationSoldOut.appendChild(line);});
    const maintenance=document.createElement("button");maintenance.type="button";
    const setMaintenanceLabel=()=>{const active=items.some(p=>p.maintenance===true);maintenance.textContent=active?"🟢 Turn Maintenance OFF":"🛠 Set Maintenance ON";maintenance.style.cssText="background:"+(active?"linear-gradient(135deg,#059669,#0f766e)":"linear-gradient(135deg,#d97706,#b45309)")+";color:#fff;border:0;border-radius:9px;margin:4px 6px 0 0;padding:9px 12px;font-size:11px"};
    setMaintenanceLabel();
@@ -1201,7 +1198,7 @@ async function loadProducts(){
     finally{positionSelect.disabled=false;}
    };
    positionWrap.appendChild(positionSelect);
-   titleRow.append(title);card.append(titleRow,positionWrap,edit,soldOut,maintenance,visibility,activity,options,description,media,linksBox);root.appendChild(card);
+   titleRow.append(title);card.append(titleRow,positionWrap,edit,durationSoldOut,maintenance,visibility,activity,options,description,media,linksBox);root.appendChild(card);
   });
  }catch(e){document.getElementById("productMessage").textContent=e.message;}
 }
@@ -1369,8 +1366,6 @@ document.getElementById("productForm").onsubmit=async e=>{
    const old=existing.find(p=>!matchedIds.has(p.id)&&durationKey(adminProductNameInfo(p.name).duration)===planKey);
    const badgeLabel=document.getElementById("productBadge").value.trim().slice(0,24);
    const plainDescription=document.getElementById("productDescription").value.trim();
-   const soldOutMarker=document.getElementById("productSoldOut").checked?"\\n[[JK_SOLD_OUT]]":"";
-   const storedDescription="[[JK_BADGE:"+badgeLabel.split("]").join("").replace(/[\\r\\n]/g," ") + "]]"+soldOutMarker+"\\n"+plainDescription;
    const payload={name,price:plan.price,image_url:imageUrl||null,video_url:videoUrl||null,published:document.getElementById("productPublished").checked,description:storedDescription,display_order:displayOrder,supplier_product_id:plan.supplier_product_id||null,supplier_duration:plan.supplier_duration||null};
    if(old){matchedIds.add(old.id);await api("/api/admin/products/"+encodeURIComponent(old.id),{method:"PATCH",body:JSON.stringify(payload)});}else{await api("/api/admin/products",{method:"POST",body:JSON.stringify(payload)});}
   }
