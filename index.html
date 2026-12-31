@@ -2103,7 +2103,7 @@ function decorateShopProductCard(card,name,productList=[]){
    button.style.height='34px';button.style.minHeight='34px';button.style.padding='0 14px';button.style.borderRadius='16px';button.style.fontSize='12px';
   }
  });
- const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\[\[JK_BADGE:[^\]]*\]\]\s*/i,'').trim()).filter(Boolean))];
+ const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\[\[JK_BADGE:[^\]]*\]\]\s*/i,'').replace(/\\[\\[JK_SOLD_OUT\\]\\]/gi,'').trim()).filter(Boolean))];
  const description=descriptions[0]||'';
  if(description){
   const features=document.createElement('div');features.className='jk-product-features';
@@ -2265,6 +2265,9 @@ function createProductHelpButtons(products=[]){
 }
 
 
+function isSoldOutProduct(product){
+ return /\\[\\[JK_SOLD_OUT\\]\\]/i.test(String(product?.description||""));
+}
 function isPatchedProduct(product){
  // Re-enable the BUY button for every shop product.
  // Purchase availability is still validated by the normal order/delivery flow.
@@ -2337,7 +2340,7 @@ function renderShopProductsData(data,root,loadVersion){
     const price=document.createElement('p');price.textContent='₹'+Number(product.price||0).toFixed(0);price.style.cssText='font-size:12px;color:#6ee7b7;margin-top:2px';
     details.append(durationLabel,price);
     const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=isPatchedProduct(product)?'PATCHED':'BUY';buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#16a34a 0%,#059669 55%,#0d9488 100%);color:#ffffff;border:1px solid #34d399;font-size:11px;box-shadow:0 2px 8px #10b98155';
-    if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
+    if(isSoldOutProduct(product)){buy.textContent='SOLD OUT';buy.disabled=true;buy.classList.add('jk-sold-out');buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#57534e 0%,#78716c 48%,#292524 100%);color:#f5eee6;border:1px solid #a8a29e;font-size:11px;font-weight:850;letter-spacing:.25px;cursor:not-allowed;box-shadow:0 2px 7px #29252488';}else if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
     row.append(details,buy);plans.appendChild(row);
    });
    if(!dripProducts.length){plans.style.display='none';}
@@ -2389,7 +2392,7 @@ function renderShopProductsData(data,root,loadVersion){
      const price=document.createElement('p');price.textContent='₹'+Number(isResellerCustomer&&product.reseller_price!==null&&product.reseller_price!==undefined?product.reseller_price:product.price||0).toLocaleString('en-IN',{maximumFractionDigits:0});price.style.cssText='font-size:13px;color:#c4b5fd;margin-top:5px';
      details.append(durationLabel,price);
      const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=isPatchedProduct(product)?'PATCHED':'BUY';buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#16a34a 0%,#059669 55%,#0d9488 100%);color:#ffffff;border:1px solid #34d399;font-size:11px;box-shadow:0 2px 8px #10b98155';
-     if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
+     if(isSoldOutProduct(product)){buy.textContent='SOLD OUT';buy.disabled=true;buy.classList.add('jk-sold-out');buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#57534e 0%,#78716c 48%,#292524 100%);color:#f5eee6;border:1px solid #a8a29e;font-size:11px;font-weight:850;letter-spacing:.25px;cursor:not-allowed;box-shadow:0 2px 7px #29252488';}else if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
      row.append(details,buy);plans.appendChild(row);
     });
     card.append(title,createProductHelpButtons(),purchase,plans);
@@ -2436,7 +2439,7 @@ function renderShopProductsData(data,root,loadVersion){
     const price=document.createElement('p');price.textContent='₹'+Number(product.price||0).toLocaleString('en-IN',{maximumFractionDigits:2});price.style.cssText='font-size:12px;color:#6ee7b7;margin-top:2px';
     details.append(durationLabel,price);
     const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=isPatchedProduct(product)?'PATCHED':'BUY';buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#16a34a 0%,#059669 55%,#0d9488 100%);color:#ffffff;border:1px solid #34d399;font-size:11px;box-shadow:0 2px 8px #10b98155';
-    if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
+    if(isSoldOutProduct(product)){buy.textContent='SOLD OUT';buy.disabled=true;buy.classList.add('jk-sold-out');buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#57534e 0%,#78716c 48%,#292524 100%);color:#f5eee6;border:1px solid #a8a29e;font-size:11px;font-weight:850;letter-spacing:.25px;cursor:not-allowed;box-shadow:0 2px 7px #29252488';}else if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
     row.append(details,buy);plans.appendChild(row);
    });
    card.append(title,createProductHelpButtons(balaProducts),purchase,plans);
@@ -2483,7 +2486,7 @@ function renderShopProductsData(data,root,loadVersion){
     const price=document.createElement('p');price.textContent='₹'+Number(product.price||0).toLocaleString('en-IN',{maximumFractionDigits:2});price.style.cssText='font-size:12px;color:#6ee7b7;margin-top:2px';
     details.append(durationLabel,price);
     const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=isPatchedProduct(product)?'PATCHED':'BUY';buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#16a34a 0%,#059669 55%,#0d9488 100%);color:#ffffff;border:1px solid #34d399;font-size:11px;box-shadow:0 2px 8px #10b98155';
-    if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
+    if(isSoldOutProduct(product)){buy.textContent='SOLD OUT';buy.disabled=true;buy.classList.add('jk-sold-out');buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#57534e 0%,#78716c 48%,#292524 100%);color:#f5eee6;border:1px solid #a8a29e;font-size:11px;font-weight:850;letter-spacing:.25px;cursor:not-allowed;box-shadow:0 2px 7px #29252488';}else if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
     row.append(details,buy);plans.appendChild(row);
    });
    card.append(title,createProductHelpButtons(primeHookProducts),purchase,plans);
@@ -2565,7 +2568,7 @@ function renderShopProductsData(data,root,loadVersion){
     const price=document.createElement('p');price.textContent='₹'+Number(product.price||0).toLocaleString('en-IN',{maximumFractionDigits:2});price.style.cssText='font-size:12px;color:#6ee7b7;margin-top:2px';
     details.append(durationLabel,price);
     const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=isPatchedProduct(product)?'PATCHED':'BUY';buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#16a34a 0%,#059669 55%,#0d9488 100%);color:#ffffff;border:1px solid #34d399;font-size:11px;box-shadow:0 2px 8px #10b98155';
-    if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
+    if(isSoldOutProduct(product)){buy.textContent='SOLD OUT';buy.disabled=true;buy.classList.add('jk-sold-out');buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:linear-gradient(135deg,#57534e 0%,#78716c 48%,#292524 100%);color:#f5eee6;border:1px solid #a8a29e;font-size:11px;font-weight:850;letter-spacing:.25px;cursor:not-allowed;box-shadow:0 2px 7px #29252488';}else if(isPatchedProduct(product)){buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.style.cssText='padding:3px 8px;min-height:25px;height:25px;flex-shrink:0;background:#dc2626;color:#fff;font-size:11px;cursor:not-allowed;opacity:.95';}else{buy.onclick=()=>confirmProductPurchase(product);}
     row.append(details,buy);plans.appendChild(row);
    });
    card.append(title,setupActions,desc,purchase,plans);
