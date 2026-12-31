@@ -3030,6 +3030,9 @@ app.patch("/api/admin/products/:id", isAdmin, async (req, res) => {
     return res.status(500).json({ error: "Product update nahi ho saka." });
   }
   if (!data) return res.status(404).json({ error: "Product nahi mila." });
+  // Admin product edits (including per-duration SOLD OUT) must be visible in the public shop immediately.
+  publicProductsCache = { data: null, expiresAt: 0 };
+  publicProductsRequest = null;
   res.json({ success: true, product: data });
 });
 
