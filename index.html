@@ -2181,7 +2181,9 @@ function setupShopProductSearch(){
    const deviceFilters=String(card.dataset.deviceFilters||card.dataset.deviceFilter||'NONROOT').split(',');
    const matchesDevice=active==='ALL'||deviceFilters.includes(active);
    const show=matchesText&&matchesDevice;
+   // Product cards use inline display:block, so the hidden attribute alone cannot hide them.
    card.hidden=!show;
+   card.style.display=show?'':'none';
    return {card,index,show,starts:query&&text.startsWith(query),specificity:Number(card.dataset.deviceSpecificity||deviceFilters.length||1)};
   });
   ranked.sort((a,b)=>{
