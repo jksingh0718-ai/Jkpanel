@@ -2103,7 +2103,7 @@ function decorateShopProductCard(card,name,productList=[]){
    button.style.height='34px';button.style.minHeight='34px';button.style.padding='0 14px';button.style.borderRadius='16px';button.style.fontSize='12px';
   }
  });
- const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\[\[JK_BADGE:[^\]]*\]\]\s*/i,'').replace(/\\[\\[JK_SOLD_OUT\\]\\]/gi,'').trim()).filter(Boolean))];
+ const descriptions=[...new Set(rawDescriptions.map(v=>v.replace(/^\[\[JK_BADGE:[^\]]*\]\]\s*/i,'').replace(/\[\[JK_SOLD_OUT\]\]/gi,'').trim()).filter(Boolean))];
  const description=descriptions[0]||'';
  if(description){
   const features=document.createElement('div');features.className='jk-product-features';
@@ -2266,7 +2266,7 @@ function createProductHelpButtons(products=[]){
 
 
 function isSoldOutProduct(product){
- return /\\[\\[JK_SOLD_OUT\\]\\]/i.test(String(product?.description||""));
+ return /\[\[JK_SOLD_OUT\]\]/i.test(String(product?.description||""));
 }
 function isPatchedProduct(product){
  // Re-enable the BUY button for every shop product.
