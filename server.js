@@ -1116,7 +1116,7 @@ async function loadProducts(){
    title.style.cssText="margin:0;min-width:0;overflow-wrap:anywhere";
    const options=document.createElement("div");options.hidden=true;options.style.cssText="white-space:pre-line;line-height:1.8;margin:8px 0";
    options.textContent=items.map(p=>productNameInfo(p.name).duration+" — ₹"+Number(p.price).toFixed(2)+(p.published?"":" (hidden)")).join("\\n");
-   const description=document.createElement("p");description.hidden=true;description.textContent=items.find(p=>p.description)?.description||"No description";
+   const description=document.createElement("p");description.hidden=true;description.textContent=String(items.find(p=>p.description)?.description||"No description").replace(/\[\[JK_SOLD_OUT\]\]/gi,"").trim();
    const media=document.createElement("p");media.hidden=true;media.textContent=(items.find(p=>p.image_url)?.image_url||"No image")+(items.find(p=>p.video_url)?" · Video uploaded":"");
    const edit=document.createElement("button");edit.textContent="✎ Edit product details";edit.style.cssText="background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;border:0;border-radius:9px;margin:4px 6px 0 0";
    edit.onclick=async()=>{
